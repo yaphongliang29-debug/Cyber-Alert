@@ -16,7 +16,7 @@ const DEFAULT_ALERTS = [
     title: "Fake Maybank Security Policy & Account Lock Email",
     category: "phishing",
     riskLevel: "High",
-    image: "scam-email-phishing.jpeg",
+    image: "images/scam-email-phishing.jpeg",
     indicator: "security@maybank-verify-my[.]com | 72-hour lock threat",
     description:
       "Scammers send fake emails claiming Maybank updated its security policy and your account will be blocked (transfer/withdrawal/payment) unless you verify within 72 hours. Do not click the Login button or suspicious links—always access your bank directly via the official app or website.",
@@ -218,10 +218,10 @@ function sanitizeImagePath(path, category) {
     malware: "images/malware-trojan.jpg",
   };
   const raw = String(path ?? "").trim();
-  if (!raw) return fallbackMap[category] || "images/scam-email-phishing.jpg";
+  if (!raw) return fallbackMap[category] || "images/scam-email-phishing.jpeg";
   if (/^https?:\/\//i.test(raw)) return raw;
   if (/^images\/[a-zA-Z0-9._-]+$/.test(raw)) return raw;
-  return fallbackMap[category] || "images/scam-email-phishing.jpg";
+  return fallbackMap[category] || "images/scam-email-phishing.jpeg";
 }
 
 function readList(key, fallback) {
