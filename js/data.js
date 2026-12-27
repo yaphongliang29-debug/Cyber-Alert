@@ -27,7 +27,7 @@ const DEFAULT_ALERTS = [
     title: "Fake Bank Reward Points Phishing SMS",
     category: "phishing",
     riskLevel: "High",
-    image: "scam-email-phishing",
+    image: "images/scam-email-phishing.jpg",
     indicator: "https://maybank2u-reward-my[.]xyz/claim",
     description:
       "Scammers spoof official bank sender IDs claiming reward points are expiring. Clicking the link opens a fake login page designed to steal credentials and TAC/OTP codes.",
