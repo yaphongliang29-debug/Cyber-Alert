@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | CyberGuard MY</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">CYBER<span>GUARD MY</span></a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">&#9776;</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home Alerts</a></li>
+      <li><a href="attacks.html">Global Attacks</a></li>
+      <li><a href="malware.html">Malware Guide</a></li>
+      <li><a href="agencies.html">MY Agencies</a></li>
+      <li><a href="tel:997" class="nav-sos">SOS: 997</a></li>
+      <li><a href="admin.html" class="nav-admin active">Admin Dashboard</a></li>
+    </ul>
+  </header>
+
+  <main class="container">
+    <div class="panel-header" style="margin-bottom: 20px;">
+      <h1 class="section-title" style="margin: 0;">Admin Dashboard</h1>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="resetDemoBtn" class="btn btn-outline btn-sm" type="button">Restore Default Data</button>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" type="button">Logout</button>
+      </div>
+    </div>
+
+    <!-- Top Banner Announcement -->
+    <section class="panel">
+      <h2 class="section-title" style="margin-top: 0;">Top Banner Announcement</h2>
+      <form id="announcementForm">
+        <div class="form-group">
+          <label for="announcementInput">Announcement Text</label>
+          <input type="text" id="announcementInput" placeholder="Enter emergency banner message..." required />
+        </div>
+        <button type="submit" class="btn">Update Announcement</button>
+        <div id="announcementStatus"></div>
+      </form>
+    </section>
+
+    <!-- Content Manager Tabs -->
+    <section class="panel">
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="tab-alerts" type="button">Scam Alerts</button>
+        <button class="admin-tab-btn" data-tab="tab-attacks" type="button">Global Attacks</button>
+        <button class="admin-tab-btn" data-tab="tab-malware" type="button">Malware Guide</button>
+        <button class="admin-tab-btn" data-tab="tab-agencies" type="button">MY Agencies</button>
+      </div>
+
+      <!-- Tab 1: Scam Alerts -->
+      <div id="tab-alerts" class="admin-tab-pane active">
+        <form id="alertForm" style="margin-bottom: 24px;">
+          <div class="form-group">
+            <label for="title">Alert Title</label>
+            <input type="text" id="title" required />
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="phishing">Phishing SMS / Email</option>
+              <option value="fake-apk">Fake APK</option>
+              <option value="impersonation">Impersonation</option>
+              <option value="investment">Investment Scam</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="riskLevel">Risk Level</label>
+            <select id="riskLevel">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="imagePath">Image Path (optional)</label>
+            <input type="text" id="imagePath" placeholder="images/scam-email-phishing.jpg" />
+          </div>
+          <div class="form-group">
+            <label for="indicator">Indicator (Phone / URL / File)</label>
+            <input type="text" id="indicator" required />
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn">Publish Alert</button>
+          <div id="alertFormStatus"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Global Attacks -->
+      <div id="tab-attacks" class="admin-tab-pane">
+        <form id="attackForm" style="margin-bottom: 24px;">
+          <div class="form-group">
+            <label for="attackTitle">Attack Title</label>
+            <input type="text" id="attackTitle" required />
+          </div>
+          <div class="form-group">
+            <label for="attackTag">Tag</label>
+            <input type="text" id="attackTag" placeholder="Ransomware / DDoS" required />
+          </div>
+          <div class="form-group">
+            <label for="attackYearRegion">Year / Region</label>
+            <input type="text" id="attackYearRegion" placeholder="2026 / Global" />
+          </div>
+          <div class="form-group">
+            <label for="attackImage">Image Path</label>
+            <input type="text" id="attackImage" placeholder="images/attack-wannacry.jpg" />
+          </div>
+          <div class="form-group">
+            <label for="attackLesson">Key Lesson</label>
+            <input type="text" id="attackLesson" />
+          </div>
+          <div class="form-group">
+            <label for="attackDesc">Description</label>
+            <textarea id="attackDesc" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn">Add Attack Case</button>
+          <div id="attackFormStatus"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Tag</th>
+                <th>Year / Region</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="attacksTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Malware Guide -->
+      <div id="tab-malware" class="admin-tab-pane">
+        <form id="malwareForm" style="margin-bottom: 24px;">
+          <div class="form-group">
+            <label for="malwareTitle">Malware Name</label>
+            <input type="text" id="malwareTitle" required />
+          </div>
+          <div class="form-group">
+            <label for="malwareRisk">Risk Level</label>
+            <select id="malwareRisk">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="malwareBadge">Badge Label</label>
+            <input type="text" id="malwareBadge" placeholder="Trojan / Ransomware" />
+          </div>
+          <div class="form-group">
+            <label for="malwareImage">Image Path</label>
+            <input type="text" id="malwareImage" placeholder="images/malware-trojan.jpg" />
+          </div>
+          <div class="form-group">
+            <label for="malwareDesc">Description</label>
+            <textarea id="malwareDesc" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn">Add Malware Entry</button>
+          <div id="malwareFormStatus"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Badge</th>
+                <th>Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="malwareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: MY Agencies -->
+      <div id="tab-agencies" class="admin-tab-pane">
+        <form id="agencyForm" style="margin-bottom: 24px;">
+          <div class="form-group">
+            <label for="agencyName">Agency Name</label>
+            <input type="text" id="agencyName" required />
+          </div>
+          <div class="form-group">
+            <label for="agencyBadge">Badge Label</label>
+            <input type="text" id="agencyBadge" placeholder="Emergency / Official" />
+          </div>
+          <div class="form-group">
+            <label for="agencyPriority">Priority</label>
+            <select id="agencyPriority">
+              <option value="high">High (Red Badge)</option>
+              <option value="normal">Normal (Blue Badge)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="agencyUrl">Website URL</label>
+            <input type="text" id="agencyUrl" placeholder="https://..." required />
+          </div>
+          <div class="form-group">
+            <label for="agencyBtnText">Button Text</label>
+            <input type="text" id="agencyBtnText" placeholder="Open Website" />
+          </div>
+          <div class="form-group">
+            <label for="agencyDesc">Description</label>
+            <textarea id="agencyDesc" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn">Add Agency</button>
+          <div id="agencyFormStatus"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agency</th>
+                <th>Badge</th>
+                <th>URL</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="agenciesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2027 Cyber Alert. All Rights Reserved.</footer>
+  <script src="js/nav.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
