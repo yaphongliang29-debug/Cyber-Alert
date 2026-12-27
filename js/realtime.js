@@ -194,7 +194,7 @@
         `Live global threat news synced (${allNews.length} articles) · Updated ${timeLabel}`,
         true
       );
-      renderNewsCards(malwareGrid, allNews.slice(0, 12), "No live threat news found.");
+      renderNewsCards(malwareGrid, allNews.slice(0, 30), "No live threat news found.");
     }
 
     if (homeLiveGrid) {
@@ -203,7 +203,7 @@
         `Live global cyberattacks news · Updated ${timeLabel}`,
         true
       );
-      renderNewsCards(homeLiveGrid, allNews.slice(0, 6), "No live news found.");
+      renderNewsCards(homeLiveGrid, allNews.slice(0, 30), "No live news found.");
     }
   }
 
