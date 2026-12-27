@@ -1,5 +1,5 @@
 const RSS_FEEDS = [
-  
+  // 1. 全球顶级网络安全媒体
   { name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews" },
   { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/" },
   { name: "SecurityWeek", url: "https://www.securityweek.com/feed/" },
@@ -14,13 +14,14 @@ const RSS_FEEDS = [
   { name: "TechCrunch Security", url: "https://techcrunch.com/category/security/feed/" },
   { name: "ZDNET Security", url: "https://www.zdnet.com/topic/security/rss.xml" },
 
+  // 2. 威胁情报与厂商安全研究
   { name: "Palo Alto Unit 42", url: "https://unit42.paloaltonetworks.com/feed/" },
   { name: "SANS ISC", url: "https://isc.sans.edu/rssfeed_full.xml" },
 
-
+  // 3. 官方网络安全机构
   { name: "CISA Advisories", url: "https://www.cisa.gov/cybersecurity-advisories/all.xml" },
 
-
+  // 4. Google News 全网实时聚合（全球 + 马来西亚本地）
   {
     name: "Global News Wire",
     url: "https://news.google.com/rss/search?q=cyberattack+OR+ransomware+OR+data+breach+OR+zero-day+OR+cybersecurity&hl=en-US&gl=US&ceid=US:en",
@@ -92,7 +93,7 @@ async function fetchFeed(feed) {
   }
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   const results = await Promise.allSettled(RSS_FEEDS.map(fetchFeed));
   const combined = results
     .filter((r) => r.status === "fulfilled")
@@ -109,7 +110,6 @@ export default async function handler(req, res) {
 
   unique.sort((a, b) => b.timestamp - a.timestamp);
 
-
   res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=300");
   res.status(200).json({
     ok: true,
@@ -118,4 +118,4 @@ export default async function handler(req, res) {
     count: unique.length,
     items: unique.slice(0, 80),
   });
-}
+};

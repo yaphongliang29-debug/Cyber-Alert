@@ -71,9 +71,7 @@
       const data = await res.json();
       const allNews = Array.isArray(data.items) ? data.items : [];
 
-      if (!allNews.length) {
-        throw new Error("No articles returned");
-      }
+      if (!allNews.length) throw new Error("No articles returned");
 
       const timeLabel = new Date().toLocaleTimeString("en-MY", {
         hour: "2-digit",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Cyberattack Cases &amp; Forecast | CyberGuard MY</title>
+  <title>Global Cyberattack Cases &amp; Live Intelligence | CyberGuard MY</title>
   <link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
@@ -21,30 +21,60 @@
   </header>
 
   <main class="container">
-    <div class="panel">
-      <div class="panel-header">
-        <h2 class="section-title">Global Cyberattack Risk Forecast (7-Day Outlook)</h2>
-        <button class="btn btn-outline btn-sm" type="button" data-refresh-forecast>Refresh Forecast</button>
+    <section class="intel-overview" id="liveIntelOverview">
+      <div class="intel-header">
+        <h2 class="section-title" style="margin:0;">Live Global Threat Intelligence Overview</h2>
+        <button type="button" id="refreshIntelBtn" class="btn btn-sm" style="background:#0ea5e9;color:#fff;border-radius:999px;border:none;padding:8px 16px;cursor:pointer;">
+          Refresh Data
+        </button>
       </div>
-      <div data-forecast-widget>
-        <p style="color:#94a3b8;">Calculating global attack risk forecast...</p>
+
+      <div class="intel-grid">
+        <div class="intel-card">
+          <div class="intel-card-title">Total Tracked Reports</div>
+          <div class="intel-kpi-row">
+            <div class="intel-kpi"><span id="intelTotalCount">--</span><small>articles</small></div>
+            <span class="intel-pill" id="intelStatusPill">SYNCING</span>
+          </div>
+          <p class="intel-sub">Last 24 hours: <strong id="intel24hCount">--</strong> new reports</p>
+          <div class="intel-bars" id="intelDailyBars"></div>
+        </div>
+
+        <div class="intel-card">
+          <div class="intel-card-title">Active Threat Topics (Share)</div>
+          <div class="intel-progress-list" id="intelTopicBars">
+            <p style="color:#94a3b8;font-size:0.9rem;">Analyzing live articles...</p>
+          </div>
+        </div>
+
+        <div class="intel-card">
+          <div class="intel-card-title">Top Active News Sources</div>
+          <div class="intel-progress-list" id="intelSourceBars">
+            <p style="color:#94a3b8;font-size:0.9rem;">Counting active feeds...</p>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <p class="intel-footnote" id="intelFootnote">
+        Source: Live Vercel Serverless Feed (/api/news) · Aggregating global cybersecurity advisories &amp; news.
+      </p>
+    </section>
 
     <h2 class="section-title">Major Global Cyberattack Cases</h2>
     <section class="grid" id="attacksGrid"></section>
 
-    <h2 class="section-title">Live Global Cyberattack Intelligence</h2>
-    <p class="live-status" id="liveAttacksStatus"><span class="live-dot"></span>Connecting to global threat intelligence feeds...</p>
+    <h2 class="section-title" style="margin-top:40px;">Live Global Cyberattack Intelligence</h2>
+    <p class="live-status" id="liveAttacksStatus"><span class="live-dot"></span>Connecting to live global news feed...</p>
     <section class="grid" id="liveAttacksGrid">
-      <p style="color:#94a3b8;">Loading latest cyberattack events...</p>
+      <p style="color:#94a3b8;">Loading live cyberattack news from around the world...</p>
     </section>
   </main>
 
   <footer>&copy; 2027 Cyber Alert. All Rights Reserved.</footer>
+
   <script src="js/nav.js"></script>
   <script src="js/data.js"></script>
-  <script src="js/pages.js"></script>
+  <script src="js/main.js"></script>
   <script src="js/forecast.js"></script>
   <script src="js/realtime.js"></script>
 </body>

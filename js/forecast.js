@@ -1,182 +1,190 @@
 (function () {
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, Math.round(val)));
-  }
+  const TOPICS = [
+    {
+      label: "Vulnerability / CVE / Zero-Day",
+      keywords: ["cve-", "vulnerability", "zero-day", "patch", "flaw", "exploit"],
+      cls: "high",
+    },
+    {
+      label: "Ransomware & Extortion",
+      keywords: ["ransomware", "extortion", "lockbit", "encrypt"],
+      cls: "high",
+    },
+    {
+      label: "Phishing / Scam / Social Eng.",
+      keywords: ["phishing", "scam", "fraud", "sms", "email", "impersonat"],
+      cls: "med",
+    },
+    {
+      label: "Data Breach & Leaks",
+      keywords: ["breach", "leak", "exposed", "stolen", "hacked"],
+      cls: "med",
+    },
+    {
+      label: "Malware / Trojan / APK",
+      keywords: ["malware", "trojan", "spyware", "apk", "botnet", "infostealer"],
+      cls: "",
+    },
+  ];
 
-  function getDayLabels() {
-    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const now = new Date();
-    const out = [];
-    for (let i = 1; i <= 7; i++) {
-      const d = new Date(now);
-      d.setDate(now.getDate() + i);
-      out.push(days[d.getDay()]);
+  function renderProgressList(container, rows, suffix = "") {
+    if (!container) return;
+    if (!rows.length) {
+      container.innerHTML = `<p style="color:#94a3b8;font-size:0.9rem;">No data available yet.</p>`;
+      return;
     }
-    return out;
+    container.innerHTML = rows
+      .map(
+        (r) => `
+      <div class="intel-prog-item">
+        <div class="intel-prog-meta">
+          <span>${escapeHTML(r.label)}</span>
+          <strong>${r.display}${suffix}</strong>
+        </div>
+        <div class="intel-prog-track">
+          <div class="intel-prog-fill ${r.cls || ""}" style="width:${Math.max(4, Math.min(100, r.pct))}%"></div>
+        </div>
+      </div>`
+      )
+      .join("");
   }
 
-  function computeForecast(feedItems) {
+  function renderDailyBars(container, items) {
+    if (!container) return;
+    const days = [];
     const now = new Date();
-    const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-    const vectors = [
-      { key: "phishing", name: "Phishing / Social Engineering", score: 78 },
-      { key: "ransomware", name: "Ransomware & Extortion", score: 71 },
-      { key: "mobile", name: "Fake APK / Mobile Trojans", score: 69 },
-      { key: "supply", name: "Supply Chain / API Exploits", score: 62 },
-      { key: "ddos", name: "DDoS & Botnet Floods", score: 58 },
-    ];
-
-    const keywords = {
-      phishing: ["phish", "scam", "credential", "login", "sms", "spoof"],
-      ransomware: ["ransomware", "extort", "encrypt", "lockbit", "breach", "leak"],
-      mobile: ["android", "apk", "mobile", "ios", "trojan", "spyware"],
-      supply: ["supply chain", "zero-day", "cve", "api", "npm", "github", "vulnerability"],
-      ddos: ["ddos", "botnet", "flood", "outage", "firewall", "vpn"],
-    };
-
-    let liveHits = 0;
-    if (Array.isArray(feedItems) && feedItems.length > 0) {
-      const combined = feedItems
-        .map((i) => `${i.title || ""} ${i.description || ""}`.toLowerCase())
-        .join(" ");
-
-      vectors.forEach((v) => {
-        const matches = (keywords[v.key] || []).filter((kw) => combined.includes(kw)).length;
-        if (matches > 0) {
-          liveHits += matches;
-          v.score = clamp(v.score + matches * 3, 30, 96);
-        }
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      days.push({
+        label: dayNames[d.getDay()],
+        start: d.getTime(),
+        end: d.getTime() + 86400000,
+        count: 0,
       });
     }
 
-    vectors.forEach((v, idx) => {
-      const drift = ((daySeed + idx * 17) % 9) - 4;
-      v.score = clamp(v.score + drift, 35, 95);
-    });
-    vectors.sort((a, b) => b.score - a.score);
-
-    const avgVector = vectors.reduce((acc, v) => acc + v.score, 0) / vectors.length;
-    const globalScore = clamp(avgVector + (liveHits > 0 ? 4 : 0), 40, 96);
-
-    const level = globalScore >= 75 ? "HIGH" : globalScore >= 58 ? "ELEVATED" : "GUARDED";
-    const levelClass = globalScore >= 75 ? "high" : "medium";
-
-    const sevenDay = getDayLabels().map((label, i) => {
-      const wave = Math.sin((daySeed + i * 1.35) * 0.9) * 8;
-      const trend = i < 3 ? 3 : -1;
-      return { label, score: clamp(globalScore + wave + trend, 42, 95) };
+    items.forEach((item) => {
+      const ts = Number(item.timestamp) || new Date(item.pubDate || 0).getTime();
+      if (!ts) return;
+      for (const bucket of days) {
+        if (ts >= bucket.start && ts < bucket.end) {
+          bucket.count++;
+          break;
+        }
+      }
     });
 
-    const regions = [
-      { name: "Southeast Asia / Malaysia", score: clamp(globalScore + 4, 40, 95) },
-      { name: "North America", score: clamp(globalScore + 6, 40, 96) },
-      { name: "Europe", score: clamp(globalScore + 1, 40, 94) },
-      { name: "East Asia", score: clamp(globalScore - 2, 38, 92) },
-      { name: "Global Cloud Infrastructure", score: clamp(globalScore + 5, 42, 96) },
-    ];
+    const maxCount = Math.max(1, ...days.map((d) => d.count));
 
-    return {
-      globalScore,
-      level,
-      levelClass,
-      vectors,
-      sevenDay,
-      regions,
-      source: liveHits > 0 ? "Live Threat Feed + Baseline Model" : "Baseline Heuristic Model (Offline/Fallback)",
-      updatedAt: now.toLocaleString(),
-      topVector: vectors[0].name,
-    };
-  }
-
-  function renderBarList(items) {
-    return items
-      .map((item) => {
-        const cls = item.score >= 75 ? "high" : item.score >= 60 ? "medium" : "";
+    container.innerHTML = days
+      .map((d) => {
+        const heightPct = Math.round((d.count / maxCount) * 78) + 8;
+        const isHot = d.count === maxCount && d.count > 0;
         return `
-          <div class="bar-row">
-            <div class="bar-meta">
-              <span>${escapeHTML(item.name)}</span>
-              <strong>${item.score}%</strong>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill ${cls}" style="width: ${item.score}%;"></div>
-            </div>
-          </div>
-        `;
+        <div class="intel-bar-col">
+          <span class="intel-bar-count">${d.count}</span>
+          <div class="intel-bar-fill ${isHot ? "hot" : ""}" style="height:${heightPct}%"></div>
+          <span class="intel-bar-day">${d.label}</span>
+        </div>`;
       })
       .join("");
   }
 
-  function renderForecast(container, data) {
-    const sparkHtml = data.sevenDay
-      .map(
-        (d) => `
-        <div class="spark-col">
-          <span class="spark-val">${d.score}</span>
-          <div class="spark-bar ${d.score >= 75 ? "high" : ""}" style="height: ${Math.max(12, d.score * 0.8)}%;"></div>
-          <span class="spark-label">${escapeHTML(d.label)}</span>
-        </div>
-      `
-      )
-      .join("");
+  async function loadIntelOverview() {
+    const root = document.getElementById("liveIntelOverview");
+    if (!root) return;
 
-    container.innerHTML = `
-      <div class="forecast-grid">
-        <div class="forecast-card">
-          <h3>Global Threat Index</h3>
-          <div class="threat-meter">
-            <div class="threat-score">${data.globalScore}<span style="font-size:1rem; color:#94a3b8;">/100</span></div>
-            <span class="badge ${data.levelClass}">${escapeHTML(data.level)}</span>
-          </div>
-          <p style="color:#94a3b8; font-size:0.86rem; margin-bottom:12px;">
-            Highest predicted vector: <strong style="color:#f8fafc;">${escapeHTML(data.topVector)}</strong>
-          </p>
-          <div class="spark-bars" aria-label="7-day risk forecast chart">${sparkHtml}</div>
-        </div>
-        <div class="forecast-card">
-          <h3>Predicted Attack Vectors (7-Day Risk)</h3>
-          ${renderBarList(data.vectors)}
-        </div>
-        <div class="forecast-card">
-          <h3>Regional Risk Forecast</h3>
-          ${renderBarList(data.regions)}
-        </div>
-      </div>
-      <p class="forecast-note">
-        Source: ${escapeHTML(data.source)} &middot; Updated: ${escapeHTML(data.updatedAt)}. Statistical heuristic estimate for awareness and defense planning (not a guaranteed prediction).
-      </p>
-    `;
-  }
+    const totalEl = document.getElementById("intelTotalCount");
+    const day24El = document.getElementById("intel24hCount");
+    const pillEl = document.getElementById("intelStatusPill");
+    const barsEl = document.getElementById("intelDailyBars");
+    const topicEl = document.getElementById("intelTopicBars");
+    const sourceEl = document.getElementById("intelSourceBars");
+    const footEl = document.getElementById("intelFootnote");
 
-  async function loadAndRenderForecast() {
-    const containers = document.querySelectorAll("[data-forecast-widget]");
-    if (!containers.length) return;
-
-    containers.forEach((el) => renderForecast(el, computeForecast([])));
+    if (pillEl) {
+      pillEl.textContent = "SYNCING";
+      pillEl.className = "intel-pill";
+    }
 
     try {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent("https://feeds.feedburner.com/TheHackersNews")}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(apiUrl, { signal: controller.signal, cache: "no-store" });
-      clearTimeout(timer);
+      const res = await fetch("/api/news");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? data.items : [];
 
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json.status === "ok" && Array.isArray(json.items)) {
-        const enriched = computeForecast(json.items);
-        containers.forEach((el) => renderForecast(el, enriched));
+      if (!items.length) throw new Error("Empty feed");
+
+      const now = Date.now();
+      const last24h = items.filter((item) => {
+        const ts = Number(item.timestamp) || new Date(item.pubDate || 0).getTime();
+        return ts && now - ts <= 86400000;
+      }).length;
+
+      if (totalEl) totalEl.textContent = items.length;
+      if (day24El) day24El.textContent = last24h;
+      if (pillEl) {
+        pillEl.textContent = "LIVE DATA";
+        pillEl.className = "intel-pill ok";
+      }
+
+      renderDailyBars(barsEl, items);
+
+      const topicRows = TOPICS.map((t) => {
+        const count = items.filter((item) => {
+          const text = `${item.title || ""} ${item.description || ""}`.toLowerCase();
+          return t.keywords.some((kw) => text.includes(kw));
+        }).length;
+        const pct = Math.round((count / items.length) * 100);
+        return { label: t.label, count, pct, display: pct, cls: t.cls };
+      }).sort((a, b) => b.count - a.count);
+
+      renderProgressList(topicEl, topicRows, "%");
+
+      const sourceMap = {};
+      items.forEach((item) => {
+        const name = item.source || "Unknown";
+        sourceMap[name] = (sourceMap[name] || 0) + 1;
+      });
+      const maxSource = Math.max(1, ...Object.values(sourceMap));
+      const sourceRows = Object.entries(sourceMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([label, count]) => ({
+          label,
+          display: count,
+          pct: Math.round((count / maxSource) * 100),
+          cls: "",
+        }));
+
+      renderProgressList(sourceEl, sourceRows, " news");
+
+      const updatedStr = new Date().toLocaleTimeString("en-MY", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      if (footEl) {
+        footEl.textContent = `Source: Live Vercel Serverless Feed (/api/news) · ${data.sourcesCount || Object.keys(sourceMap).length} sources synced · Updated ${updatedStr}`;
       }
     } catch {
-      // Keep baseline forecast rendered cleanly when offline
+      if (pillEl) {
+        pillEl.textContent = "OFFLINE";
+        pillEl.className = "intel-pill warn";
+      }
+      if (footEl) {
+        footEl.textContent =
+          "Could not load /api/news. Make sure api/news.js is deployed in the project root folder on Vercel.";
+      }
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    loadAndRenderForecast();
-    document.querySelectorAll("[data-refresh-forecast]").forEach((btn) => {
-      btn.addEventListener("click", () => loadAndRenderForecast());
-    });
+    loadIntelOverview();
+    const btn = document.getElementById("refreshIntelBtn");
+    if (btn) btn.addEventListener("click", loadIntelOverview);
   });
 })();
