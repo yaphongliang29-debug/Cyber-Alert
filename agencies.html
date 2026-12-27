@@ -21,6 +21,82 @@
   </header>
 
   <main class="container">
+    <section class="checklist-card" id="emergencyChecklistSection">
+      <div class="checklist-header">
+        <div>
+          <span class="badge high">EMERGENCY</span>
+          <h2>Golden 24-Hour Scam Recovery Checklist</h2>
+          <p>Tick each step as you complete it. Your progress is saved locally in your browser.</p>
+        </div>
+        <button type="button" id="resetChecklistBtn" class="btn btn-outline btn-sm">
+          Reset Steps
+        </button>
+      </div>
+
+      <div class="checklist-progress-wrap">
+        <div class="checklist-progress-bar">
+          <div class="checklist-progress-fill" id="checklistProgressFill"></div>
+        </div>
+        <span id="checklistProgressText">0 / 6 completed</span>
+      </div>
+
+      <div class="checklist-items" id="checklistItems">
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-1" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Call NSRC 997 immediately</strong>
+            <small>If scammed within the last 24 hours, call 997 so authorities and banks can attempt to freeze the funds.</small>
+          </span>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-2" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Freeze bank accounts &amp; change passwords</strong>
+            <small>Contact your bank's 24/7 fraud hotline, activate the Kill Switch if available, and reset your online banking passwords.</small>
+          </span>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-3" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Disconnect immediately if you installed a fake .APK</strong>
+            <small>Turn on Airplane Mode / turn off Wi-Fi and mobile data, then back up essential photos and factory reset the device.</small>
+          </span>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-4" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Save all evidence before deleting chats</strong>
+            <small>Screenshot transaction receipts, scammer phone numbers, bank account numbers, phishing URLs/emails, and chat logs.</small>
+          </span>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-5" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Lodge a police report (PDRM)</strong>
+            <small>Bring your screenshots and transaction slips to the nearest police station for official investigation and bank claims.</small>
+          </span>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" data-step="step-6" />
+          <span class="checklist-custom-box"></span>
+          <span class="checklist-text">
+            <strong>Report to Cyber999 &amp; check SemakMule</strong>
+            <small>Submit phishing links or malware files to MyCERT/Cyber999 and warn others by verifying mule accounts via SemakMule.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
     <h2 class="section-title">Official Malaysian Cybersecurity &amp; Anti-Scam Agencies</h2>
     <section class="grid" id="agenciesGrid"></section>
   </main>
@@ -29,5 +105,6 @@
   <script src="js/nav.js"></script>
   <script src="js/data.js"></script>
   <script src="js/pages.js"></script>
+  <script src="js/checklist.js"></script>
 </body>
 </html>

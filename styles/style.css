@@ -1164,3 +1164,144 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Golden 24-Hour Scam Recovery Checklist ===== */
+.checklist-card {
+  background: rgba(11, 19, 36, 0.96);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0 36px;
+}
+
+.checklist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.checklist-header h2 {
+  color: #f8fafc;
+  margin: 8px 0 6px;
+  font-size: 1.4rem;
+}
+
+.checklist-header p {
+  color: #94a3b8;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.checklist-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.checklist-progress-bar {
+  flex: 1;
+  height: 10px;
+  background: #172033;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.checklist-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4, #22c55e);
+  transition: width 0.25s ease;
+}
+
+#checklistProgressText {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.checklist-items {
+  display: grid;
+  gap: 12px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.checklist-item:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.checklist-item input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checklist-custom-box {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+  border-radius: 6px;
+  border: 2px solid #475569;
+  background: #0b1324;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.checklist-item input[type="checkbox"]:checked + .checklist-custom-box {
+  background: #22c55e;
+  border-color: #22c55e;
+}
+
+.checklist-item input[type="checkbox"]:checked + .checklist-custom-box::after {
+  content: "✓";
+  color: #052e16;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.checklist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checklist-text strong {
+  color: #f8fafc;
+  font-size: 0.96rem;
+}
+
+.checklist-text small {
+  color: #94a3b8;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.checklist-item.completed {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(20, 83, 45, 0.18);
+}
+
+.checklist-item.completed .checklist-text strong {
+  color: #86efac;
+  text-decoration: line-through;
+}
