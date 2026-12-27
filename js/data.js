@@ -16,7 +16,7 @@ const DEFAULT_ALERTS = [
     title: "Fake Maybank Security Policy & Account Lock Email",
     category: "phishing",
     riskLevel: "High",
-    image: "images/scam-email-phishing.jpg",
+    image: "scam-email-phishing.jpeg",
     indicator: "security@maybank-verify-my[.]com | 72-hour lock threat",
     description:
       "Scammers send fake emails claiming Maybank updated its security policy and your account will be blocked (transfer/withdrawal/payment) unless you verify within 72 hours. Do not click the Login button or suspicious links—always access your bank directly via the official app or website.",
@@ -27,7 +27,7 @@ const DEFAULT_ALERTS = [
     title: "Fake Bank Reward Points Phishing SMS",
     category: "phishing",
     riskLevel: "High",
-    image: "images/scam-email-phishing.jpg",
+    image: "images/scam-phishing.jpg",
     indicator: "https://maybank2u-reward-my[.]xyz/claim",
     description:
       "Scammers spoof official bank sender IDs claiming reward points are expiring. Clicking the link opens a fake login page designed to steal credentials and TAC/OTP codes.",
