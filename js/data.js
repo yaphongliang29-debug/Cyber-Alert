@@ -8,7 +8,7 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_ANNOUNCEMENT =
-  "ALERT: Fake bank points SMS, Maybank phishing emails & WhatsApp .APK scams are rising in Malaysia. Do not click links or install APK files! Scammed? Call NSRC 997 immediately.";
+  "ALERT: Fake bank points SMS, phishing emails & WhatsApp .APK scams are rising in Malaysia. Do not click links or install APK files! Scammed? Call NSRC 997 immediately.";
 
 const DEFAULT_ALERTS = [
   {
