@@ -1,5 +1,6 @@
 (function () {
   const RSS_FEEDS = [
+    
     {
       name: "The Hacker News",
       url: "https://feeds.feedburner.com/TheHackersNews",
@@ -12,23 +13,28 @@
       name: "SecurityWeek",
       url: "https://www.securityweek.com/feed/",
     },
-  ];
-
-  const MALWARE_KEYWORDS = [
-    "malware",
-    "ransomware",
-    "trojan",
-    "spyware",
-    "virus",
-    "worm",
-    "botnet",
-    "apk",
-    "zero-day",
-    "vulnerability",
-    "cve-",
-    "exploit",
-    "backdoor",
-    "infostealer",
+    {
+      name: "Dark Reading",
+      url: "https://www.darkreading.com/rss.xml",
+    },
+    {
+      name: "The Record (Recorded Future)",
+      url: "https://therecord.media/feed",
+    },
+    {
+      name: "Krebs on Security",
+      url: "https://krebsonsecurity.com/feed/",
+    },
+    // 2. 美国网络安全官方机构 (CISA)
+    {
+      name: "CISA Advisories",
+      url: "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    },
+    // 3. Google News 全网实时聚合（覆盖全球主流媒体：BBC, Reuters, 本地新闻等）
+    {
+      name: "Global News Wire",
+      url: "https://news.google.com/rss/search?q=cyberattack+OR+ransomware+OR+data+breach+OR+cybersecurity&hl=en-US&gl=US&ceid=US:en",
+    },
   ];
 
   function stripHtml(html) {
@@ -37,7 +43,7 @@
     return (tmp.textContent || tmp.innerText || "").trim();
   }
 
-  function truncate(text, maxLen = 140) {
+  function truncate(text, maxLen = 150) {
     const clean = String(text || "").trim();
     if (clean.length <= maxLen) return clean;
     return `${clean.slice(0, maxLen).trim()}...`;
@@ -54,7 +60,7 @@
     });
   }
 
-  async function fetchSingleFeed(feed, timeoutMs = 6000) {
+  async function fetchSingleFeed(feed, timeoutMs = 7000) {
     const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -84,7 +90,7 @@
     const results = await Promise.all(RSS_FEEDS.map((f) => fetchSingleFeed(f)));
     const combined = results.flat();
 
-    // 去重（按标题小写）
+    // 按标题去重
     const seen = new Set();
     const unique = [];
     for (const item of combined) {
@@ -94,7 +100,7 @@
       unique.push(item);
     }
 
-    // 按时间从新到旧排序
+    // 按发布时间从新到旧排序
     unique.sort((a, b) => b.timestamp - a.timestamp);
     return unique;
   }
@@ -111,7 +117,9 @@
         const safeTitle = escapeHTML(item.title);
         const safeLink = escapeHTML(item.link);
         const safeSource = escapeHTML(item.source);
-        const safeDesc = escapeHTML(item.description || "Click to read the full global security report.");
+        const safeDesc = escapeHTML(
+          item.description || "Click to read the full global security report."
+        );
         const safeDate = escapeHTML(formatDate(item.pubDate));
 
         return `
@@ -155,7 +163,8 @@
     const allNews = await fetchAllGlobalNews();
 
     if (allNews.length === 0) {
-      const msg = "Live feed temporarily unavailable (rate-limited or offline). Please refresh later.";
+      const msg =
+        "Live feed temporarily unavailable (rate-limited or offline). Please refresh later.";
       setStatus(attacksStatus, msg, false);
       setStatus(malwareStatus, msg, false);
       setStatus(homeLiveStatus, msg, false);
@@ -170,33 +179,36 @@
       minute: "2-digit",
     });
 
-    // Global Attacks 页面：显示最新 9 条全球新闻
     if (attacksGrid) {
-      setStatus(attacksStatus, `Live global feeds synced (${allNews.length} articles) · Updated ${timeLabel}`, true);
-      renderNewsCards(attacksGrid, allNews.slice(0, 9), "No live cyberattack news found.");
+      setStatus(
+        attacksStatus,
+        `Live global cyber news synced (${allNews.length} articles) · Updated ${timeLabel}`,
+        true
+      );
+      renderNewsCards(attacksGrid, allNews.slice(0, 15), "No live cyber news found.");
     }
 
-    // Malware Guide 页面：优先筛选 Malware / Ransomware / Vulnerability 新闻
     if (malwareGrid) {
-      const malwareNews = allNews.filter((item) => {
-        const text = `${item.title} ${item.description}`.toLowerCase();
-        return MALWARE_KEYWORDS.some((kw) => text.includes(kw));
-      });
-      const displayMalware = malwareNews.length >= 3 ? malwareNews.slice(0, 6) : allNews.slice(0, 6);
-      setStatus(malwareStatus, `Live malware & CVE feeds synced · Updated ${timeLabel}`, true);
-      renderNewsCards(malwareGrid, displayMalware, "No live malware news found.");
+      setStatus(
+        malwareStatus,
+        `Live global threat news synced (${allNews.length} articles) · Updated ${timeLabel}`,
+        true
+      );
+      renderNewsCards(malwareGrid, allNews.slice(0, 12), "No live threat news found.");
     }
-
 
     if (homeLiveGrid) {
-      setStatus(homeLiveStatus, `Live global cyberattacks news · Updated ${timeLabel}`, true);
-      renderNewsCards(homeLiveGrid, allNews.slice(0, 10), "No live news found.");
+      setStatus(
+        homeLiveStatus,
+        `Live global cyberattacks news · Updated ${timeLabel}`,
+        true
+      );
+      renderNewsCards(homeLiveGrid, allNews.slice(0, 6), "No live news found.");
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     loadLiveCyberNews();
-    
     setInterval(loadLiveCyberNews, 5 * 60 * 1000);
   });
 })();
