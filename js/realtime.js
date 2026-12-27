@@ -1,183 +1,202 @@
-function stripTags(html) {
-  const div = document.createElement("div");
-  div.innerHTML = String(html ?? "");
-  return (div.textContent || div.innerText || "").trim();
-}
+(function () {
+  const RSS_FEEDS = [
+    {
+      name: "The Hacker News",
+      url: "https://feeds.feedburner.com/TheHackersNews",
+    },
+    {
+      name: "BleepingComputer",
+      url: "https://www.bleepingcomputer.com/feed/",
+    },
+    {
+      name: "SecurityWeek",
+      url: "https://www.securityweek.com/feed/",
+    },
+  ];
 
-const FALLBACK_ATTACKS = [
-  {
-    title: "CISA Alert: Active Exploitation of Critical Edge Network Vulnerabilities",
-    description:
-      "Security agencies warn organizations to patch internet-facing VPN and firewall appliances targeted by ransomware affiliates.",
-    pubDate: "Recent Intel - CISA",
-    link: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-    tag: "Edge / VPN",
-  },
-  {
-    title: "Supply Chain Attack Targets Open-Source CI/CD Build Pipelines",
-    description:
-      "Attackers compromise maintainer tokens to inject credential-stealing scripts into widely used software packages.",
-    pubDate: "Recent Intel - Supply Chain",
-    link: "https://thehackernews.com/",
-    tag: "Supply Chain",
-  },
-  {
-    title: "Large-Scale DDoS Botnets Leverage Unsecured IoT Devices",
-    description:
-      "Record-breaking HTTP/2 rapid-reset and UDP floods continue disrupting regional cloud and financial services.",
-    pubDate: "Recent Intel - DDoS",
-    link: "https://www.mycert.org.my/",
-    tag: "DDoS",
-  },
-];
+  const MALWARE_KEYWORDS = [
+    "malware",
+    "ransomware",
+    "trojan",
+    "spyware",
+    "virus",
+    "worm",
+    "botnet",
+    "apk",
+    "zero-day",
+    "vulnerability",
+    "cve-",
+    "exploit",
+    "backdoor",
+    "infostealer",
+  ];
 
-const FALLBACK_MALWARE = [
-  {
-    title: "Android Banking Trojan Uses Fake Accessibility Prompts",
-    description:
-      "New APK variants impersonate delivery and banking apps to intercept OTP SMS and overlay fake login screens.",
-    pubDate: "Recent Intel - Mobile",
-    link: "https://www.mycert.org.my/",
-    tag: "Android Trojan",
-  },
-  {
-    title: "InfoStealer Malware Spread via Fake Browser Update Pop-ups",
-    description:
-      "Compromised websites display fake Chrome/Edge update banners delivering password-harvesting binaries.",
-    pubDate: "Recent Intel - InfoStealer",
-    link: "https://thehackernews.com/",
-    tag: "InfoStealer",
-  },
-  {
-    title: "Ransomware-as-a-Service Groups Shift to Data Extortion",
-    description:
-      "Threat actors increasingly exfiltrate sensitive databases first and threaten public leaks even without encrypting files.",
-    pubDate: "Recent Intel - Ransomware",
-    link: "https://www.cisa.gov/",
-    tag: "Ransomware",
-  },
-];
-
-function renderFeedCards(gridEl, items) {
-  gridEl.innerHTML = items
-    .slice(0, 6)
-    .map((item) => {
-      const title = escapeHTML(item.title);
-      const desc = escapeHTML(stripTags(item.description).slice(0, 140)) + "...";
-      const date = escapeHTML(item.pubDate || "Latest");
-      const tag = escapeHTML(item.tag || "Threat Intel");
-      const link = escapeHTML(sanitizeUrl(item.link));
-
-      return `
-        <article class="card">
-          <div class="card-body">
-            <div class="badges">
-              <span class="badge high">${tag}</span>
-              <span class="badge">${date}</span>
-            </div>
-            <h3>${title}</h3>
-            <p>${desc}</p>
-            <a href="${link}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Read Source Report</a>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
-
-// 接口1: rss2json (带 no-store 防缓存)
-async function fetchViaRss2Json(rssUrl, tagLabel) {
-  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(apiUrl, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) throw new Error("rss2json failed");
-    const data = await res.json();
-    if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-      throw new Error("Empty feed");
-    }
-    return data.items.slice(0, 6).map((item) => ({
-      title: item.title,
-      description: item.description,
-      pubDate: item.pubDate ? item.pubDate.slice(0, 10) : "Latest",
-      link: item.link,
-      tag: tagLabel,
-    }));
-  } finally {
-    clearTimeout(timer);
+  function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = String(html || "");
+    return (tmp.textContent || tmp.innerText || "").trim();
   }
-}
 
-// 接口2: allorigins 备用代理直接解析 XML
-async function fetchViaXmlProxy(rssUrl, tagLabel) {
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(proxyUrl, { signal: controller.signal, cache: "no-store" });
-    if (!res.ok) throw new Error("proxy failed");
-    const text = await res.text();
-    const doc = new DOMParser().parseFromString(text, "text/xml");
-    const nodes = Array.from(doc.querySelectorAll("item")).slice(0, 6);
-    if (!nodes.length) throw new Error("No XML items");
-
-    return nodes.map((n) => ({
-      title: n.querySelector("title")?.textContent || "Untitled",
-      description: n.querySelector("description")?.textContent || "",
-      pubDate: (n.querySelector("pubDate")?.textContent || "Latest").slice(0, 16),
-      link: n.querySelector("link")?.textContent || "#",
-      tag: tagLabel,
-    }));
-  } finally {
-    clearTimeout(timer);
+  function truncate(text, maxLen = 140) {
+    const clean = String(text || "").trim();
+    if (clean.length <= maxLen) return clean;
+    return `${clean.slice(0, maxLen).trim()}...`;
   }
-}
 
-async function loadLiveFeed({ gridId, statusId, rssUrl, fallback, tagLabel }) {
-  const gridEl = document.getElementById(gridId);
-  const statusEl = document.getElementById(statusId);
-  if (!gridEl) return;
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return "Latest";
+    return d.toLocaleString("en-MY", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
 
-  try {
-    let items;
+  async function fetchSingleFeed(feed, timeoutMs = 6000) {
+    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
     try {
-      items = await fetchViaRss2Json(rssUrl, tagLabel);
+      const res = await fetch(apiUrl, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.status !== "ok" || !Array.isArray(data.items)) return [];
+
+      return data.items.map((item) => ({
+        title: stripHtml(item.title),
+        link: /^https?:\/\//i.test(item.link || "") ? item.link : "#",
+        source: feed.name,
+        pubDate: item.pubDate || "",
+        timestamp: new Date(item.pubDate || 0).getTime() || 0,
+        description: truncate(stripHtml(item.description), 150),
+      }));
     } catch {
-      items = await fetchViaXmlProxy(rssUrl, tagLabel);
-    }
-    renderFeedCards(gridEl, items);
-    if (statusEl) {
-      statusEl.innerHTML = `<span class="live-dot"></span>Live feed synced (${new Date().toLocaleTimeString()})`;
-    }
-  } catch {
-    renderFeedCards(gridEl, fallback);
-    if (statusEl) {
-      statusEl.innerHTML = `<span class="live-dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>Offline or restricted network mode. Showing curated threat intelligence.`;
+      return [];
+    } finally {
+      clearTimeout(timer);
     }
   }
-}
 
-function initLiveFeeds() {
-  loadLiveFeed({
-    gridId: "liveAttacksGrid",
-    statusId: "liveAttacksStatus",
-    rssUrl: "https://feeds.feedburner.com/TheHackersNews",
-    fallback: FALLBACK_ATTACKS,
-    tagLabel: "Live Attack Intel",
+  async function fetchAllGlobalNews() {
+    const results = await Promise.all(RSS_FEEDS.map((f) => fetchSingleFeed(f)));
+    const combined = results.flat();
+
+    // 去重（按标题小写）
+    const seen = new Set();
+    const unique = [];
+    for (const item of combined) {
+      const key = item.title.toLowerCase();
+      if (!item.title || seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+
+    // 按时间从新到旧排序
+    unique.sort((a, b) => b.timestamp - a.timestamp);
+    return unique;
+  }
+
+  function renderNewsCards(container, items, emptyMessage) {
+    if (!container) return;
+    if (!items.length) {
+      container.innerHTML = `<p style="color:#94a3b8;">${escapeHTML(emptyMessage)}</p>`;
+      return;
+    }
+
+    container.innerHTML = items
+      .map((item) => {
+        const safeTitle = escapeHTML(item.title);
+        const safeLink = escapeHTML(item.link);
+        const safeSource = escapeHTML(item.source);
+        const safeDesc = escapeHTML(item.description || "Click to read the full global security report.");
+        const safeDate = escapeHTML(formatDate(item.pubDate));
+
+        return `
+          <article class="card">
+            <div class="card-body">
+              <div class="badges">
+                <span class="badge high">LIVE</span>
+                <span class="badge">${safeSource}</span>
+              </div>
+              <h3>${safeTitle}</h3>
+              <p>${safeDesc}</p>
+              <div class="card-meta" style="margin-bottom: 12px;">Published: ${safeDate}</div>
+              <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                Read Full Report
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function setStatus(el, text, ok = true) {
+    if (!el) return;
+    const dotStyle = ok
+      ? ""
+      : 'style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"';
+    el.innerHTML = `<span class="live-dot" ${dotStyle}></span>${escapeHTML(text)}`;
+  }
+
+  async function loadLiveCyberNews() {
+    const attacksGrid = document.getElementById("liveAttacksGrid");
+    const attacksStatus = document.getElementById("liveAttacksStatus");
+    const malwareGrid = document.getElementById("liveMalwareGrid");
+    const malwareStatus = document.getElementById("liveMalwareStatus");
+    const homeLiveGrid = document.getElementById("homeLiveNewsGrid");
+    const homeLiveStatus = document.getElementById("homeLiveNewsStatus");
+
+    if (!attacksGrid && !malwareGrid && !homeLiveGrid) return;
+
+    const allNews = await fetchAllGlobalNews();
+
+    if (allNews.length === 0) {
+      const msg = "Live feed temporarily unavailable (rate-limited or offline). Please refresh later.";
+      setStatus(attacksStatus, msg, false);
+      setStatus(malwareStatus, msg, false);
+      setStatus(homeLiveStatus, msg, false);
+      renderNewsCards(attacksGrid, [], msg);
+      renderNewsCards(malwareGrid, [], msg);
+      renderNewsCards(homeLiveGrid, [], msg);
+      return;
+    }
+
+    const timeLabel = new Date().toLocaleTimeString("en-MY", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    // Global Attacks 页面：显示最新 9 条全球新闻
+    if (attacksGrid) {
+      setStatus(attacksStatus, `Live global feeds synced (${allNews.length} articles) · Updated ${timeLabel}`, true);
+      renderNewsCards(attacksGrid, allNews.slice(0, 9), "No live cyberattack news found.");
+    }
+
+    // Malware Guide 页面：优先筛选 Malware / Ransomware / Vulnerability 新闻
+    if (malwareGrid) {
+      const malwareNews = allNews.filter((item) => {
+        const text = `${item.title} ${item.description}`.toLowerCase();
+        return MALWARE_KEYWORDS.some((kw) => text.includes(kw));
+      });
+      const displayMalware = malwareNews.length >= 3 ? malwareNews.slice(0, 6) : allNews.slice(0, 6);
+      setStatus(malwareStatus, `Live malware & CVE feeds synced · Updated ${timeLabel}`, true);
+      renderNewsCards(malwareGrid, displayMalware, "No live malware news found.");
+    }
+
+
+    if (homeLiveGrid) {
+      setStatus(homeLiveStatus, `Live global cyberattacks news · Updated ${timeLabel}`, true);
+      renderNewsCards(homeLiveGrid, allNews.slice(0, 10), "No live news found.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadLiveCyberNews();
+    
+    setInterval(loadLiveCyberNews, 5 * 60 * 1000);
   });
-
-  loadLiveFeed({
-    gridId: "liveMalwareGrid",
-    statusId: "liveMalwareStatus",
-    rssUrl: "https://www.bleepingcomputer.com/feed/",
-    fallback: FALLBACK_MALWARE,
-    tagLabel: "Live Malware News",
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initLiveFeeds();
-  // 每 5 分钟自动刷新一次实时威胁情报
-  setInterval(initLiveFeeds, 5 * 60 * 1000);
-});
+})();
