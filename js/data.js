@@ -1,7 +1,7 @@
 const STORAGE_KEYS = {
   ALERTS: "cyberguard_alerts_v2",
   ANNOUNCEMENT: "cyberguard_announcement_v2",
-  ATTACKS: "cyberguard_attacks_v1",
+  ATTACKS: "cyberguard_attacks_v2",
   MALWARE: "cyberguard_malware_v1",
   AGENCIES: "cyberguard_agencies_v1",
   SESSION: "cyberguard_admin_logged_in",
@@ -70,17 +70,87 @@ const DEFAULT_ALERTS = [
 
 const DEFAULT_ATTACKS = [
   {
-    id: "attack-1",
-    title: "WannaCry Ransomware Outbreak",
-    tag: "Ransomware",
-    yearRegion: "2017 - Global",
-    image: "images/attack-wannacry.jpg",
+    id: "attack-binance-2026",
+    title: "Binance $6.3B Crypto Heist",
+    tag: "Supply Chain / Zero-Day",
+    yearRegion: "Oct 2026 - Global",
+    image: "images/attack-solarwinds.jpg",
     description:
-      "Exploited the Windows EternalBlue vulnerability to infect hospitals, enterprises, and government computers across over 150 countries, encrypting files and demanding Bitcoin ransoms.",
-    lesson: "Apply security patches promptly and maintain offline backups",
+      "The largest cryptocurrency theft in history. Attributed by the FBI to North Korea-linked group TraderTraitor, which targeted software engineers via social engineering and zero-day malware. Binance froze $3B and committed to covering user losses.",
+    lesson: "Enforce hardware-backed MFA and strict endpoint isolation for engineers",
   },
   {
-    id: "attack-2",
+    id: "attack-woolworths-2026",
+    title: "Woolworths Group Cyberattacks",
+    tag: "Data Breach",
+    yearRegion: "Dec 2026 - Australia",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "Two consecutive attacks within a week forced Australia's largest supermarket chain to temporarily suspend online shopping and exposed personal records of roughly 14 million customers.",
+    lesson: "Segment e-commerce systems and maintain rapid incident response playbooks",
+  },
+  {
+    id: "attack-changi-2026",
+    title: "Changi Airport Group Data Breach",
+    tag: "Data Breach",
+    yearRegion: "Dec 2026 - Singapore",
+    image: "images/attack-solarwinds.jpg",
+    description:
+      "Singapore's airport operator reported unauthorized access resulting in the theft of personal data belonging to 1.7 million passengers.",
+    lesson: "Minimize sensitive data retention and monitor third-party vendor access",
+  },
+  {
+    id: "attack-nitori-2026",
+    title: "Nitori Holdings Data Breach",
+    tag: "Data Breach",
+    yearRegion: "Nov 2026 - Japan",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "Unauthorized access to Nitori's systems potentially exposed up to 37.62 million personal information records (excluding passwords and credit card numbers).",
+    lesson: "Enforce least-privilege access controls and continuous anomaly detection",
+  },
+  {
+    id: "attack-eu-fridge-2026",
+    title: "European Supermarket Refrigeration Attacks",
+    tag: "OT / IoT Attack",
+    yearRegion: "Oct–Nov 2026 - Europe",
+    image: "images/attack-solarwinds.jpg",
+    description:
+      "Hackers manipulated internet-exposed refrigeration controllers across 700 French sites and stores in nine other European countries, raising temperatures up to 50°C and spoiling food stock.",
+    lesson: "Never expose industrial OT/IoT control panels directly to the public internet",
+  },
+  {
+    id: "attack-asos-2026",
+    title: "ASOS Customer Data Breach",
+    tag: "Extortion / Breach",
+    yearRegion: "Oct 2026 - UK / Global",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "Threat actors breached customer account data and sent a rogue push notification directly to mobile app users threatening to leak their information.",
+    lesson: "Protect notification APIs and audit customer database access logs",
+  },
+  {
+    id: "attack-change-health-2024",
+    title: "Change Healthcare Ransomware",
+    tag: "Ransomware",
+    yearRegion: "Feb 2024 - United States",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "A ransomware attack on a major healthcare clearinghouse disrupted national medical claims for weeks and exposed sensitive data of 192.7 million individuals.",
+    lesson: "Enforce MFA on all remote access portals and test offline recovery plans",
+  },
+  {
+    id: "attack-colonial-2021",
+    title: "Colonial Pipeline Ransomware",
+    tag: "Critical Infrastructure",
+    yearRegion: "May 2021 - United States",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "A single compromised legacy VPN password without MFA allowed attackers to shut down a major U.S. fuel pipeline for days, disrupting fuel supplies across the East Coast.",
+    lesson: "Eliminate unused accounts and require MFA on every VPN gateway",
+  },
+  {
+    id: "attack-solarwinds-2020",
     title: "SolarWinds Supply Chain Attack",
     tag: "Supply Chain",
     yearRegion: "2020 - US / Global",
@@ -88,6 +158,46 @@ const DEFAULT_ATTACKS = [
     description:
       "Attackers breached a software vendor build server and injected the SUNBURST backdoor into legitimate updates, silently compromising major government agencies and tech firms.",
     lesson: "Enforce zero-trust architecture and update integrity checks",
+  },
+  {
+    id: "attack-equifax-2017",
+    title: "Equifax Data Breach",
+    tag: "Vulnerability / Breach",
+    yearRegion: "Sep 2017 - United States",
+    image: "images/attack-solarwinds.jpg",
+    description:
+      "An unpatched Apache Struts web flaw exposed personal records of 147 million people, resulting in up to $700 million in FTC settlement costs.",
+    lesson: "Run automated vulnerability scanning and patch critical CVEs immediately",
+  },
+  {
+    id: "attack-notpetya-2017",
+    title: "NotPetya Wiper Attack",
+    tag: "Wiper Malware",
+    yearRegion: "Jun 2017 - Global",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "Disguised as ransomware, this destructive wiper spread via compromised accounting software updates and caused massive global shipping (Maersk) and corporate disruptions.",
+    lesson: "Maintain immutable offline backups and isolate corporate subnets",
+  },
+  {
+    id: "attack-wannacry-2017",
+    title: "WannaCry Ransomware Outbreak",
+    tag: "Ransomware / Worm",
+    yearRegion: "2017 - Global",
+    image: "images/attack-wannacry.jpg",
+    description:
+      "Exploited the Windows EternalBlue vulnerability to infect hospitals, enterprises, and government computers across over 150 countries, encrypting files and demanding Bitcoin ransoms.",
+    lesson: "Apply security patches promptly and maintain offline backups",
+  },
+  {
+    id: "attack-yahoo-2013",
+    title: "Yahoo Data Breach",
+    tag: "Data Breach",
+    yearRegion: "2013–2014 - Global",
+    image: "images/attack-solarwinds.jpg",
+    description:
+      "Compromised 3 billion user accounts—still the largest known account breach in history—cutting $350 million off Verizon's acquisition price.",
+    lesson: "Use strong password hashing (bcrypt/Argon2) and prompt breach disclosure",
   },
 ];
 
