@@ -56,7 +56,7 @@
       </div>
 
       <p class="intel-footnote" id="intelFootnote">
-        Source: Live Vercel Serverless Feed (/api/news) · Aggregating global cybersecurity advisories &amp; news.
+        Source: Live Vercel Serverless Feed (/api/news) + GitHub Archive (data/news-archive.json).
       </p>
     </section>
 
@@ -71,6 +71,12 @@
           <strong id="feedStatusTitle">Live · Loading...</strong>
           <span id="feedStatusSub" class="feed-muted">Connecting to global sources...</span>
         </div>
+      </div>
+
+      <div class="region-toggle-bar" id="regionToggleBar">
+        <button type="button" class="region-btn active" data-region="all">🌍 Global (All)</button>
+        <button type="button" class="region-btn" data-region="my">🇲🇾 Malaysia Only</button>
+        <button type="button" class="region-btn" data-region="sea">🌏 Southeast Asia</button>
       </div>
 
       <div class="feed-toolbar">
@@ -111,7 +117,7 @@
 
       <div style="text-align:center; margin-top:20px;">
         <button type="button" id="feedLoadMoreBtn" class="btn btn-outline btn-sm" style="display:none;">
-          Load 60 more items
+          
         </button>
       </div>
     </section>
