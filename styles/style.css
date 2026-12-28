@@ -1305,3 +1305,168 @@ footer {
   color: #86efac;
   text-decoration: line-through;
 }
+
+/* ===== Live Threat Feed (High-Density Workbench) ===== */
+.live-feed-top {
+  margin-bottom: 14px;
+}
+
+.live-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.live-dot-red {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  display: inline-block;
+}
+
+.feed-muted {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.feed-toolbar {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.feed-control {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #060d1c;
+  color: #f8fafc;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.feed-control:focus {
+  border-color: var(--primary);
+}
+
+.feed-refresh {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #172033;
+  transition: background 0.2s ease;
+}
+
+.feed-refresh:hover {
+  background: #23324d;
+}
+
+.feed-showing {
+  color: #94a3b8;
+  font-size: 0.82rem;
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.feed-card {
+  background: rgba(5, 10, 20, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.feed-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.feed-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.feed-source-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.feed-cat-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.feed-cat-pill.cyberattack { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+.feed-cat-pill.scam { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.feed-cat-pill.malware { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+.feed-cat-pill.global { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+
+.feed-card-title {
+  font-size: 0.96rem;
+  line-height: 1.4;
+  margin: 0;
+  font-weight: 600;
+}
+
+.feed-card-title a {
+  color: #f1f5f9;
+  text-decoration: none;
+}
+
+.feed-card-title a:hover {
+  color: #38bdf8;
+}
+
+.feed-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.feed-type-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+}
+
+.feed-time {
+  font-size: 0.74rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .feed-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feed-search {
+    grid-column: 1 / -1;
+  }
+}
