@@ -1481,3 +1481,10 @@ body.cg-login-body {
   gap: 10px;
   margin-top: 10px;
 }
+.admin-tab-pane {
+  display: none;
+}
+
+.admin-tab-pane.active {
+  display: block;
+}

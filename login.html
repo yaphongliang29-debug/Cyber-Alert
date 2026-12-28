@@ -36,27 +36,33 @@
 
   <script src="js/data.js"></script>
   <script>
-
     const pwInput = document.getElementById("password");
     const toggleBtn = document.getElementById("togglePassword");
+    const err = document.getElementById("loginError");
+
+    if (sessionStorage.getItem(STORAGE_KEYS.SESSION) === "true") {
+      window.location.href = "admin.html";
+    }
+
     toggleBtn.addEventListener("click", () => {
       const isHidden = pwInput.type === "password";
       pwInput.type = isHidden ? "text" : "password";
       toggleBtn.textContent = isHidden ? "Hide" : "Show";
     });
 
-  
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const user = document.getElementById("username").value.trim();
-      const pass = pwInput.value.trim();
-      const err = document.getElementById("loginError");
+      const pass = pwInput.value;
 
-      if (user === "Tony" && pass === "11223388") {
-        sessionStorage.setItem("cyberguard_admin", "true");
+      if (user === "Tony" && pass === "2630132") {
+        err.textContent = "";
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, "true");
         window.location.href = "admin.html";
       } else {
-        err.textContent = "Invalid username or password.";
+        err.textContent = "Invalid username or password. Please try again.";
+        pwInput.value = "";
+        pwInput.focus();
       }
     });
   </script>
