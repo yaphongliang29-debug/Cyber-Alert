@@ -6,72 +6,59 @@
   <title>Admin Login | CyberGuard MY</title>
   <link rel="stylesheet" href="styles/style.css" />
 </head>
-<body class="login-page">
-  <header class="navbar">
-    <a href="index.html" class="brand">CYBER<span>GUARD MY</span></a>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">&#9776;</button>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="index.html">Home Alerts</a></li>
-      <li><a href="attacks.html">Global Attacks</a></li>
-      <li><a href="malware.html">Malware Guide</a></li>
-      <li><a href="agencies.html">MY Agencies</a></li>
-      <li><a href="tel:997" class="nav-sos">SOS: 997</a></li>
-      <li><a href="login.html" class="nav-admin active">Admin Login</a></li>
-    </ul>
-  </header>
+<body class="cg-login-body">
 
-  <main class="login-wrapper">
-    <div class="login-card">
-      <h1 class="login-title">CyberGuard MY</h1>
-      <p class="login-subtitle">Admin Panel Login</p>
+  <div class="cg-login-card">
+    <h1 class="cg-login-title">CyberGuard MY</h1>
+    <p class="cg-login-subtitle">Admin Panel Login</p>
 
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            type="text"
-            id="username"
-            placeholder="Enter username"
-            autocomplete="username"
-            required
-          />
+    <form id="loginForm">
+      <div class="cg-field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" required autocomplete="username" />
+      </div>
+
+      <div class="cg-field">
+        <label for="password">Password</label>
+        <div class="cg-password-box">
+          <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password" />
+          <button type="button" id="togglePassword" class="cg-show-btn">Show</button>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <div class="password-wrap">
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter password"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              id="togglePasswordBtn"
-              class="toggle-pw-btn"
-              aria-label="Show password"
-            >
-              Show
-            </button>
-          </div>
-        </div>
+      <p id="loginError" class="cg-login-error"></p>
 
-        <p id="loginError" class="login-error"></p>
+      <button type="submit" class="cg-login-submit">Access Dashboard</button>
+    </form>
 
-        <button type="submit" class="login-submit-btn">Access Dashboard</button>
+    <a href="index.html" class="cg-login-back">Back to Public Website</a>
+  </div>
 
-        <div class="login-back-wrap">
-          <a href="index.html" class="login-back-link">Back to Public Website</a>
-        </div>
-      </form>
-    </div>
-  </main>
-
-  <footer>&copy; 2027 Cyber Alert. All Rights Reserved.</footer>
-  <script src="js/nav.js"></script>
   <script src="js/data.js"></script>
-  <script src="js/admin.js"></script>
+  <script>
+
+    const pwInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("togglePassword");
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = pwInput.type === "password";
+      pwInput.type = isHidden ? "text" : "password";
+      toggleBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+  
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = pwInput.value.trim();
+      const err = document.getElementById("loginError");
+
+      if (user === "admin" && pass === "admin123") {
+        sessionStorage.setItem("cyberguard_admin", "true");
+        window.location.href = "admin.html";
+      } else {
+        err.textContent = "Invalid username or password.";
+      }
+    });
+  </script>
 </body>
 </html>

@@ -16,6 +16,8 @@
    [13] Tables                        — 通用数据表格
    [14] Footer                        — 底部版权栏
    [15] Responsive Media Queries      — 平板与手机端适配
+   [16-A] Clean Centered Login Card   — 极简居中登录页 
+   [16-B] Admin Panel Dashboard       — 后台管理标签页与表单
    ========================================================================== */
 
 
@@ -66,7 +68,7 @@ html {
    [02] Base Typography & Code
    ========================================================================== */
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Merriweather", "Microsoft YaHei", Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
   background-color: var(--bg);
   background-image:
     radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.16), transparent 34%),
@@ -496,6 +498,15 @@ code {
 .btn-outline:hover {
   background: rgba(56, 189, 248, 0.16);
   color: #fff;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #be123c, #f43f5e);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
 }
 
 .btn-sm {
@@ -1222,137 +1233,169 @@ footer {
     padding: 22px 18px;
   }
 }
+
+
 /* ==========================================================================
-   [16] Login & Admin Panel (login.html & admin.html) 
+   [16-A] Clean Centered Login Card (NEIVCE Style)
    ========================================================================== */
-body.login-page {
-  display: flex;
-  flex-direction: column;   
-  align-items: stretch;     
+body.cg-login-body {
   min-height: 100vh;
-}
-
-body.login-page .navbar,
-body.login-page footer {
-  width: 100%;
-}
-
-.login-container,
-.login-wrapper,
-body.login-page main {
-  flex: 1;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 16px;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 50% 45%, #162235 0%, #0b1322 55%, #070d18 100%);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cg-login-card {
   width: 100%;
+  max-width: 420px;
+  padding: 44px 36px 34px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #0b1629 0%, #081120 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow:
+    0 0 42px rgba(14, 165, 233, 0.16),
+    0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
-.login-card,
-.admin-card {
-  width: 100%;
-  max-width: 440px;
-  margin: auto;
-  background: linear-gradient(180deg, rgba(12, 22, 42, 0.96), rgba(6, 12, 24, 0.98));
-  border: 1px solid var(--border-strong);
-  border-radius: 18px;
-  padding: 32px 28px;
-  box-shadow: var(--shadow), var(--glow);
+.cg-login-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #38bdf8;
+  text-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
 }
 
-.admin-card {
-  max-width: 100%;
-  margin-bottom: 22px;
-}
-
-.login-card h1,
-.login-card h2 {
-  color: var(--text-strong);
-  margin-bottom: 6px;
-}
-
-.login-card p.subtitle {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin-bottom: 22px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
+.cg-login-subtitle {
+  margin: 0 0 32px;
+  text-align: center;
+  font-size: 0.96rem;
   color: #cbd5e1;
 }
 
-input[type="text"],
-input[type="password"],
-input[type="url"],
-input[type="tel"],
-input[type="search"],
-select,
-textarea {
+.cg-field {
+  margin-bottom: 20px;
+}
+
+.cg-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.cg-field input {
   width: 100%;
-  padding: 10px 13px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  background: #050c1b;
-  color: var(--text-strong);
-  font-size: 0.92rem;
-  font-family: inherit;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: #172234;
+  color: #f8fafc;
+  font-size: 0.94rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+.cg-field input::placeholder {
+  color: #7d8da3;
 }
 
-textarea {
-  min-height: 90px;
-  resize: vertical;
+.cg-field input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
 }
 
-
-.password-wrap {
+.cg-password-box {
+  position: relative;
   display: flex;
-  gap: 8px;
   align-items: center;
 }
 
-.password-wrap input {
-  flex: 1;
+.cg-password-box input {
+  padding-right: 68px;
 }
 
-.password-wrap button,
-button[type="button"].toggle-pw {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  background: rgba(15, 23, 42, 0.9);
-  color: var(--primary);
-  font-size: 0.84rem;
+.cg-show-btn {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
+  padding: 4px 6px;
 }
 
-.password-wrap button:hover,
-button[type="button"].toggle-pw:hover {
-  background: rgba(56, 189, 248, 0.16);
-  color: #fff;
+.cg-show-btn:hover {
+  color: #7dd3fc;
 }
 
-/* Admin Tabs */
+.cg-login-error {
+  min-height: 18px;
+  margin: -6px 0 10px;
+  font-size: 0.84rem;
+  color: #fb7185;
+  text-align: center;
+}
+
+.cg-login-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #06b6d4 100%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cg-login-submit:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.45);
+}
+
+.cg-login-back {
+  display: block;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.cg-login-back:hover {
+  color: #38bdf8;
+}
+
+
+/* ==========================================================================
+   [16-B] Admin Panel Dashboard (admin.html)
+   ========================================================================== */
+.admin-card {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 22px;
+  background: linear-gradient(180deg, rgba(12, 22, 42, 0.96), rgba(6, 12, 24, 0.98));
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow), var(--glow);
+}
+
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1392,45 +1435,49 @@ button[type="button"].toggle-pw:hover {
   gap: 14px;
 }
 
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: #050c1b;
+  color: var(--text-strong);
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
 .admin-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
-}
-
-.btn-danger {
-  background: linear-gradient(135deg, #be123c, #f43f5e);
-  color: #fff;
-}
-
-.btn-danger:hover {
-  box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
-}
-
-button[type="submit"],
-.login-btn {
-  width: 100%;
-  padding: 11px 18px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-  color: #031120;
-  font-weight: 700;
-  font-size: 0.94rem;
-  cursor: pointer;
-  margin-top: 6px;
-}
-
-button[type="submit"]:hover,
-.login-btn:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.32);
-}
-
-.back-link {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: 0.88rem;
-  color: var(--primary);
 }
