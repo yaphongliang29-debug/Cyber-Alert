@@ -4,6 +4,7 @@
   let filteredItems = [];
   let visibleCount = PAGE_STEP;
   let lastUpdated = null;
+  let tickerId = null;
 
   const statusTitle = document.getElementById("feedStatusTitle");
   const statusSub = document.getElementById("feedStatusSub");
@@ -46,13 +47,41 @@
   }
 
   function timeAgo(iso) {
-    const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    const ts = new Date(iso).getTime();
+    if (Number.isNaN(ts)) return "just now";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 10) return "just now";
     if (diffSec < 60) return `${diffSec} sec ago`;
     const min = Math.floor(diffSec / 60);
     if (min < 60) return `${min} min ago`;
     const hr = Math.floor(min / 60);
     if (hr < 24) return `${hr} hr ago`;
-    return `${Math.floor(hr / 24)} d ago`;
+    const day = Math.floor(hr / 24);
+    if (day < 30) return `${day} d ago`;
+    const mo = Math.floor(day / 30);
+    return `${mo} mo ago`;
+  }
+
+  function updateRelativeTimes() {
+    if (lastUpdated) {
+      const ago = timeAgo(lastUpdated);
+      if (statusSub) statusSub.textContent = `· ${ago}`;
+      const shown = Math.min(visibleCount, filteredItems.length);
+      if (showingText) {
+        showingText.textContent = `Showing ${shown} of ${filteredItems.length} live items · updated ${ago}`;
+      }
+    }
+
+    const timeEls = grid.querySelectorAll(".feed-time[data-pubdate]");
+    timeEls.forEach((el) => {
+      el.textContent = timeAgo(el.getAttribute("data-pubdate"));
+    });
+  }
+
+  function startClock() {
+    if (tickerId) clearInterval(tickerId);
+    // 每 30 秒自动更新一次页面上所有「几分钟前 / 几小时前」的时间显示
+    tickerId = setInterval(updateRelativeTimes, 30000);
   }
 
   function normalize(item) {
@@ -100,7 +129,7 @@
         </h3>
         <div class="feed-card-bottom">
           <span class="feed-type-tag">${escapeHTML(item.type)}</span>
-          <span class="feed-time">${timeAgo(item.pubDate)}</span>
+          <span class="feed-time" data-pubdate="${escapeHTML(item.pubDate)}">${timeAgo(item.pubDate)}</span>
         </div>
       </article>
     `
@@ -132,12 +161,14 @@
     refreshBtn.disabled = true;
     refreshBtn.textContent = "Refreshing...";
     const map = new Map();
+    let newestSync = null;
 
     // 1) 读取历史存档 (1000+ 条)
     try {
-      const res = await fetch("data/news-archive.json");
+      const res = await fetch("data/news-archive.json", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
+        if (data.updatedAt) newestSync = data.updatedAt;
         (data.articles || []).forEach((item) => {
           const n = normalize(item);
           if (n.link) map.set(n.link, n);
@@ -147,9 +178,10 @@
 
     // 2) 合并最新实时新闻 (/api/news)
     try {
-      const res = await fetch("/api/news");
+      const res = await fetch("/api/news", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
+        newestSync = new Date().toISOString();
         const list = data.articles || data.items || [];
         list.forEach((item) => {
           const n = normalize(item);
@@ -159,13 +191,14 @@
     } catch {}
 
     allItems = Array.from(map.values()).sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-    lastUpdated = new Date().toISOString();
+    lastUpdated = newestSync || new Date().toISOString();
 
     statusTitle.textContent = `Live · ${allItems.length} items`;
     statusSub.textContent = `· ${timeAgo(lastUpdated)}`;
 
     populateSources();
     applyFilters();
+    startClock();
 
     refreshBtn.disabled = false;
     refreshBtn.innerHTML = "&#8635; Refresh now";
