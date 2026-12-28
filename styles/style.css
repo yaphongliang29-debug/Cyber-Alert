@@ -1117,3 +1117,37 @@ footer {
     padding: 22px 18px;
   }
 }
+
+/* ===== Home Alerts Filter Bar (index.html) ===== */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: #fff;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+  border-color: transparent;
+  color: #031120;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+}
