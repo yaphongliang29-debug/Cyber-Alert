@@ -400,3 +400,91 @@ function resetDemoData() {
   saveMalware([...DEFAULT_MALWARE]);
   saveAgencies([...DEFAULT_AGENCIES]);
 }
+
+const COMMON_SCAMS = [
+  {
+    type: "Phishing",
+    howItWorks: "Fake emails, websites, or messages impersonating trusted institutions to steal logins, banking credentials, or card details.",
+    example: "Fake bank emails or cloned university/portal login pages; phishing dominates fraud reports to MyCERT/Cyber999.",
+    risk: "High"
+  },
+  {
+    type: "Smishing & Vishing",
+    howItWorks: "Phishing via SMS (smishing) or voice calls (vishing).",
+    example: "Fake courier SMS (e.g., J&T, Pos Malaysia) with malicious links, or automated calls claiming overdue tax/legal action.",
+    risk: "High"
+  },
+  {
+    type: "Quishing (QR Code Phishing)",
+    howItWorks: "Replacing legitimate QR codes with malicious ones that redirect to fake payment or login pages.",
+    example: "Tampered QR stickers in public areas, parking lots, or phishing emails targeting e-wallet/banking users.",
+    risk: "Medium"
+  },
+  {
+    type: "Impersonation & Job Scams",
+    howItWorks: "Scammers pose as authorities (police, banks, court), recruiters, or loved ones to coerce money transfers.",
+    example: "\"Macau\" style threat calls, or Telegram/WhatsApp part-time task scams promising quick commissions.",
+    risk: "High"
+  },
+  {
+    type: "E-Commerce & Parcel Scams",
+    howItWorks: "Fake online sellers or bogus delivery fee notices that vanish once payment is sent.",
+    example: "Underpriced concert tickets or gadgets on social media where the seller deletes the post and blocks the buyer after transfer.",
+    risk: "Medium"
+  },
+  {
+    type: "Business Email Compromise (BEC)",
+    howItWorks: "Hijacking or spoofing corporate email accounts to authorize fraudulent wire transfers or change vendor bank details.",
+    example: "An attacker impersonating a company director emailing finance for an \"urgent\" invoice payment.",
+    risk: "High"
+  },
+  {
+    type: "Cyber Blackmail / Sextortion",
+    howItWorks: "Threatening to leak real or edited intimate photos/videos unless the victim pays.",
+    example: "Fake dating profiles luring victims into video calls to record them, or deepfake/edited images used for extortion.",
+    risk: "High"
+  }
+];
+
+const COMMON_CYBERATTACKS = [
+  {
+    type: "Data Breach",
+    howItWorks: "Unauthorized access to and exfiltration of sensitive databases (personal IDs, passwords, medical or financial records).",
+    impact: "Identity theft, regulatory fines, and reputational damage."
+  },
+  {
+    type: "Ransomware Attack",
+    howItWorks: "Intrusion followed by encrypting critical servers/files and demanding extortion (often paired with data-leak threats).",
+    impact: "Operational shutdowns in healthcare, transport, and enterprise infrastructure."
+  },
+  {
+    type: "DoS / DDoS (Denial-of-Service)",
+    howItWorks: "Flooding a server or network with massive traffic (often via a botnet) to exhaust bandwidth or CPU resources.",
+    impact: "Website or service downtime for legitimate users."
+  },
+  {
+    type: "Man-in-the-Middle (MitM)",
+    howItWorks: "Intercepting and potentially altering communication between two parties (e.g., on rogue public Wi-Fi or via ARP/DNS spoofing).",
+    impact: "Stolen session tokens, credentials, and manipulated data in transit."
+  },
+  {
+    type: "Injection Attacks (SQLi / XSS / Command Injection)",
+    howItWorks: "Inserting malicious code into vulnerable web inputs or APIs to query databases, run scripts in users' browsers, or execute OS commands.",
+    impact: "Database dumps, session hijacking, or full server takeover."
+  },
+  {
+    type: "API & Supply Chain Attacks",
+    howItWorks: "Exploiting poorly secured APIs or compromising a trusted third-party vendor/software update to infiltrate downstream targets.",
+    impact: "Widespread lateral movement and large-scale data exposure."
+  },
+  {
+    type: "Malicious APK / Drive-by Downloads",
+    howItWorks: "Tricking mobile or desktop users into sideloading trojanized apps or visiting compromised websites that exploit browser bugs.",
+    impact: "Remote device control, OTP interception, and banking fraud."
+  },
+  {
+    type: "Website Defacement",
+    howItWorks: "Breaking into a web server to alter the visual appearance of a site, often done by hacktivists.",
+    impact: "Public embarrassment, loss of trust, and temporary site unavailability."
+  }
+];
