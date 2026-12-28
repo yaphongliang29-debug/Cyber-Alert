@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Malaysian Cybersecurity Agencies | CyberGuard MY</title>
+  <title>Malaysia Cybersecurity Agencies &amp; Emergency Hotlines | CyberGuard MY</title>
   <link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
@@ -21,184 +21,212 @@
   </header>
 
   <main class="container">
-    <section class="checklist-card" id="emergencyChecklistSection">
-      <div class="checklist-header">
-        <div>
-          <span class="badge high">EMERGENCY</span>
-          <h2>Golden 24-Hour Scam Recovery Checklist</h2>
-          <p>Tick each step as you complete it. Your progress is saved locally in your browser.</p>
-        </div>
-        <button type="button" id="resetChecklistBtn" class="btn btn-outline btn-sm">
-          Reset Steps
-        </button>
+    <!-- Emergency Hero Banner -->
+    <section class="agency-sos-banner">
+      <div>
+        <span class="badge high">24/7 SCAM EMERGENCY</span>
+        <h1>Scammed? Call <span>NSRC 997</span> Immediately</h1>
+        <p>
+          Act within the first <strong>24 hours</strong> to freeze unauthorized bank transfers, report cybercrime, and preserve transaction evidence in Malaysia.
+        </p>
       </div>
-
-      <div class="checklist-progress-wrap">
-        <div class="checklist-progress-bar">
-          <div class="checklist-progress-fill" id="checklistProgressFill"></div>
-        </div>
-        <span id="checklistProgressText">0 / 6 completed</span>
-      </div>
-
-      <div class="checklist-items" id="checklistItems">
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-1" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Call NSRC 997 immediately</strong>
-            <small>If scammed within the last 24 hours, call 997 so authorities and banks can attempt to freeze the funds.</small>
-          </span>
-        </label>
-
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-2" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Freeze bank accounts &amp; change passwords</strong>
-            <small>Contact your bank's 24/7 fraud hotline, activate the Kill Switch if available, and reset your online banking passwords.</small>
-          </span>
-        </label>
-
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-3" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Disconnect immediately if you installed a fake .APK</strong>
-            <small>Turn on Airplane Mode / turn off Wi-Fi and mobile data, then back up essential photos and factory reset the device.</small>
-          </span>
-        </label>
-
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-4" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Save all evidence before deleting chats</strong>
-            <small>Screenshot transaction receipts, scammer phone numbers, bank account numbers, phishing URLs/emails, and chat logs.</small>
-          </span>
-        </label>
-
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-5" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Lodge a police report (PDRM)</strong>
-            <small>Bring your screenshots and transaction slips to the nearest police station for official investigation and bank claims.</small>
-          </span>
-        </label>
-
-        <label class="checklist-item">
-          <input type="checkbox" data-step="step-6" />
-          <span class="checklist-custom-box"></span>
-          <span class="checklist-text">
-            <strong>Report to Cyber999 &amp; check SemakMule</strong>
-            <small>Submit phishing links or malware files to MyCERT/Cyber999 and warn others by verifying mule accounts via SemakMule.</small>
-          </span>
-        </label>
+      <div class="agency-sos-actions">
+        <a href="tel:997" class="btn agency-call-btn">Call 997 Now</a>
+        <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Check Semak Mule</a>
       </div>
     </section>
 
-    <section class="panel" style="margin-top: 28px;">
-      <div class="panel-header">
-        <h2 class="section-title" style="margin:0;">Malaysia Bank Kill Switch &amp; 24/7 Fraud Hotlines</h2>
-        <span class="badge high">Tap Number to Call</span>
-      </div>
-      <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 16px;">
-        Suspect unauthorized access? Trigger the <strong>Kill Switch</strong> inside your banking app immediately, then call your bank's 24/7 fraud hotline below.
-      </p>
+    <!-- Official Agencies Grid -->
+    <h2 class="section-title">Official Malaysian Cybersecurity &amp; Enforcement Agencies</h2>
+    <section class="agency-grid">
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">NSRC 997</span>
+          <span class="badge high">Emergency</span>
+        </div>
+        <h3>National Scam Response Centre</h3>
+        <p>Joint operations centre (PDRM, BNM, MCMC, NFCC, banks) for rapid response to online financial fraud and fund tracing.</p>
+        <div class="agency-meta">
+          <span>Hotline: <strong>997</strong></span>
+          <span>Hours: <strong>Daily 8:00 AM – 8:00 PM</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="tel:997" class="btn btn-sm">Dial 997</a>
+          <a href="https://www.bnm.gov.my/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Official Info</a>
+        </div>
+      </article>
 
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">PDRM CCID</span>
+          <span class="badge high">Verification</span>
+        </div>
+        <h3>Semak Mule &amp; Commercial Crime</h3>
+        <p>Check suspicious bank accounts and phone numbers before transferring money, and lodge formal police reports for scams.</p>
+        <div class="agency-meta">
+          <span>Infoline: <strong>03-2610 1559 / 1599</strong></span>
+          <span>Portal: <strong>semakmule.rmp.gov.my</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Open Semak Mule</a>
+          <a href="tel:0326101559" class="btn btn-outline btn-sm">Call CCID</a>
+        </div>
+      </article>
+
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">MyCERT</span>
+          <span class="badge">Incident Report</span>
+        </div>
+        <h3>Cyber999 Help Centre (CyberSecurity Malaysia)</h3>
+        <p>National computer emergency response team handling malware, phishing, ransomware, account hijacking, and data breaches.</p>
+        <div class="agency-meta">
+          <span>Hotline: <strong>1-300-88-2999</strong></span>
+          <span>Email: <strong>cyber999@cybersecurity.my</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="https://www.cyber999.my/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Report Incident</a>
+          <a href="tel:1300882999" class="btn btn-outline btn-sm">Call 1-300</a>
+        </div>
+      </article>
+
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">MCMC</span>
+          <span class="badge medium">Telecom / Web</span>
+        </div>
+        <h3>Malaysian Communications &amp; Multimedia Commission</h3>
+        <p>Report phishing websites, scam SMS/WhatsApp numbers, impersonation accounts, and malicious online content.</p>
+        <div class="agency-meta">
+          <span>Hotline: <strong>1800-188-030</strong></span>
+          <span>Portal: <strong>aduan.mcmc.gov.my</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="https://aduan.mcmc.gov.my/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Submit Complaint</a>
+          <a href="tel:1800188030" class="btn btn-outline btn-sm">Call MCMC</a>
+        </div>
+      </article>
+
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">BNM</span>
+          <span class="badge">Banking</span>
+        </div>
+        <h3>Bank Negara Malaysia (BNMTELELINK)</h3>
+        <p>Financial consumer alerts, unlicensed investment warnings, and banking fraud escalation when bank disputes are unresolved.</p>
+        <div class="agency-meta">
+          <span>Hotline: <strong>1-300-88-5465</strong></span>
+          <span>Alerts: <strong>bnm.gov.my/fcalert</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="https://www.bnm.gov.my/financial-consumer-alert-list" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Alert List</a>
+          <a href="tel:1300885465" class="btn btn-outline btn-sm">Call BNM</a>
+        </div>
+      </article>
+
+      <article class="agency-card">
+        <div class="agency-card-head">
+          <span class="agency-code">NACSA</span>
+          <span class="badge">National Security</span>
+        </div>
+        <h3>National Cyber Security Agency</h3>
+        <p>Lead national agency coordinating Malaysia's critical information infrastructure protection and cybersecurity policy.</p>
+        <div class="agency-meta">
+          <span>Website: <strong>nacsa.gov.my</strong></span>
+          <span>Scope: <strong>Critical Infrastructure</strong></span>
+        </div>
+        <div class="agency-card-actions">
+          <a href="https://www.nacsa.gov.my/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Visit NACSA</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bank Kill Switch Table -->
+    <h2 class="section-title">Malaysia Bank 24/7 Fraud &amp; Kill Switch Hotlines</h2>
+    <section class="panel">
       <div class="table-wrap">
-        <table>
+        <table class="agency-table">
           <thead>
             <tr>
-              <th>Bank / Agency</th>
+              <th>Bank / eWallet</th>
               <th>24/7 Fraud Hotline</th>
               <th>Quick Action</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>NSRC (National Scam Response Centre)</strong></td>
-              <td><a href="tel:997"><strong>997</strong></a></td>
-              <td>Emergency fund-freeze report within 24 hours</td>
-            </tr>
-            <tr>
-              <td><strong>Maybank</strong></td>
-              <td><a href="tel:0358914744">03-5891 4744</a></td>
-              <td>MAE App → More → Kill Switch</td>
+              <td><strong>Maybank (MAE)</strong></td>
+              <td><code>03-5891 4744</code></td>
+              <td><a href="tel:0358914744" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
               <td><strong>CIMB Bank</strong></td>
-              <td><a href="tel:0362047788">03-6204 7788</a></td>
-              <td>Call hotline to lock account &amp; cards</td>
+              <td><code>03-6204 7788</code></td>
+              <td><a href="tel:0362047788" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
               <td><strong>Public Bank</strong></td>
-              <td><a href="tel:0321773555">03-2177 3555</a></td>
-              <td>Case Management Unit hotline</td>
-            </tr>
-            <tr>
-              <td><strong>Hong Leong Bank</strong></td>
-              <td><a href="tel:0376268899">03-7626 8899</a></td>
-              <td>24/7 fraud &amp; card lock hotline</td>
+              <td><code>03-2177 3555</code></td>
+              <td><a href="tel:0321773555" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
               <td><strong>RHB Bank</strong></td>
-              <td><a href="tel:0392068118">03-9206 8118</a></td>
-              <td>24/7 fraud &amp; card lock hotline</td>
+              <td><code>03-9206 8118</code></td>
+              <td><a href="tel:0392068118" class="btn btn-outline btn-sm">Call</a></td>
+            </tr>
+            <tr>
+              <td><strong>Hong Leong Bank</strong></td>
+              <td><code>03-7626 8899</code></td>
+              <td><a href="tel:0376268899" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
               <td><strong>AmBank</strong></td>
-              <td><a href="tel:0321788888">03-2178 8888</a></td>
-              <td>Report unauthorized transactions</td>
+              <td><code>03-2178 8888</code></td>
+              <td><a href="tel:0321788888" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
-              <td><strong>OCBC Bank (Personal)</strong></td>
-              <td><a href="tel:0383175000">03-8317 5000</a></td>
-              <td>Personal banking fraud hotline</td>
+              <td><strong>Bank Islam</strong></td>
+              <td><code>03-2690 0900</code></td>
+              <td><a href="tel:0326900900" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
             <tr>
-              <td><strong>HSBC Bank</strong></td>
-              <td><a href="tel:1300881388">1300-88-1388</a></td>
-              <td>Emergency card &amp; access lock</td>
-            </tr>
-            <tr>
-              <td><strong>Standard Chartered</strong></td>
-              <td><a href="tel:0378496888">03-7849 6888</a></td>
-              <td>Emergency card &amp; access lock</td>
-            </tr>
-            <tr>
-              <td><strong>UOB Malaysia</strong></td>
-              <td><a href="tel:0326128100">03-2612 8100</a></td>
-              <td>Emergency card &amp; access lock</td>
-            </tr>
-            <tr>
-              <td><strong>Affin Bank</strong></td>
-              <td><a href="tel:0382302222">03-8230 2222</a></td>
-              <td>Fraud &amp; scam hotline</td>
-            </tr>
-            <tr>
-              <td><strong>Alliance Bank</strong></td>
-              <td><a href="tel:0355169800">03-5516 9800</a></td>
-              <td>Fraud &amp; scam hotline</td>
-            </tr>
-            <tr>
-              <td><strong>Citibank</strong></td>
-              <td><a href="tel:0323830000">03-2383 0000</a></td>
-              <td>Fraud &amp; scam hotline</td>
+              <td><strong>BSN</strong></td>
+              <td><code>1-300-88-1900</code></td>
+              <td><a href="tel:1300881900" class="btn btn-outline btn-sm">Call</a></td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <h2 class="section-title">Official Malaysian Cybersecurity &amp; Anti-Scam Agencies</h2>
-    <section class="grid" id="agenciesGrid"></section>
+    <!-- 24-Hour Steps -->
+    <h2 class="section-title">What To Do in the First 24 Hours After a Scam</h2>
+    <section class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Activate Kill Switch</h3>
+        <p>Freeze your bank account, cards, and online banking app immediately via your bank's 24/7 hotline or mobile app.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>Call NSRC 997</h3>
+        <p>Report the transaction details, recipient bank account, and time of transfer to trigger rapid fund tracing.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3>Preserve Evidence</h3>
+        <p>Screenshot receipts, chat logs, phone numbers, phishing links, and APK files before deleting anything.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">04</span>
+        <h3>Lodge Police Report</h3>
+        <p>Visit the nearest police station with your saved evidence, then share the report reference with your bank.</p>
+      </div>
+    </section>
   </main>
 
   <footer>&copy; 2027 Cyber Alert. All Rights Reserved.</footer>
+
   <script src="js/nav.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/pages.js"></script>
-  <script src="js/checklist.js"></script>
 </body>
 </html>
