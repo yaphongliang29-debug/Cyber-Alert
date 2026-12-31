@@ -1,4 +1,7 @@
 (function () {
+  const ARCHIVE_KEY = "cg_intel_archive_v1";
+  const KEEP_DAYS = 30; 
+
   const TOPICS = [
     {
       label: "Vulnerability / CVE / Zero-Day",
@@ -26,6 +29,55 @@
       cls: "",
     },
   ];
+
+  function getItemTimestamp(item) {
+    return Number(item.timestamp) || new Date(item.pubDate || 0).getTime() || 0;
+  }
+
+  function loadLocalArchive() {
+    try {
+      const raw = localStorage.getItem(ARCHIVE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalArchive(items) {
+    try {
+      const cutoff = Date.now() - KEEP_DAYS * 86400000;
+      const trimmed = items.filter((item) => {
+        const ts = getItemTimestamp(item);
+        return ts >= cutoff;
+      });
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(trimmed));
+    } catch {
+      // 
+    }
+  }
+
+  function mergeUniqueItems(...lists) {
+    const map = new Map();
+    lists.flat().forEach((item) => {
+      if (!item) return;
+      const key = item.link || `${item.title || ""}|${item.pubDate || ""}`;
+      if (!key) return;
+      if (!map.has(key)) {
+        map.set(key, {
+          title: item.title || "",
+          description: item.description || "",
+          link: item.link || "",
+          source: item.source || "Unknown",
+          pubDate: item.pubDate || "",
+          timestamp: getItemTimestamp(item) || Date.now(),
+        });
+      }
+    });
+    return Array.from(map.values()).sort(
+      (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
+    );
+  }
 
   function renderProgressList(container, rows, suffix = "") {
     if (!container) return;
@@ -68,7 +120,7 @@
     }
 
     items.forEach((item) => {
-      const ts = Number(item.timestamp) || new Date(item.pubDate || 0).getTime();
+      const ts = getItemTimestamp(item);
       if (!ts) return;
       for (const bucket of days) {
         if (ts >= bucket.start && ts < bucket.end) {
@@ -111,74 +163,104 @@
       pillEl.className = "intel-pill";
     }
 
+    let archiveItems = [];
+    let liveItems = [];
+    let liveOk = false;
+    let sourcesCount = 0;
+
+    // 1. 读取 GitHub 静态存档 data/news-archive.json
     try {
-      const res = await fetch("/api/news");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const items = Array.isArray(data.items) ? data.items : [];
-
-      if (!items.length) throw new Error("Empty feed");
-
-      const now = Date.now();
-      const last24h = items.filter((item) => {
-        const ts = Number(item.timestamp) || new Date(item.pubDate || 0).getTime();
-        return ts && now - ts <= 86400000;
-      }).length;
-
-      if (totalEl) totalEl.textContent = items.length;
-      if (day24El) day24El.textContent = last24h;
-      if (pillEl) {
-        pillEl.textContent = "LIVE DATA";
-        pillEl.className = "intel-pill ok";
+      const res = await fetch("data/news-archive.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        archiveItems = data.articles || data.items || [];
       }
+    } catch {}
 
-      renderDailyBars(barsEl, items);
+    // 2. 读取浏览器本地已保存的历史数据
+    const localItems = loadLocalArchive();
 
-      const topicRows = TOPICS.map((t) => {
-        const count = items.filter((item) => {
-          const text = `${item.title || ""} ${item.description || ""}`.toLowerCase();
-          return t.keywords.some((kw) => text.includes(kw));
-        }).length;
-        const pct = Math.round((count / items.length) * 100);
-        return { label: t.label, count, pct, display: pct, cls: t.cls };
-      }).sort((a, b) => b.count - a.count);
-
-      renderProgressList(topicEl, topicRows, "%");
-
-      const sourceMap = {};
-      items.forEach((item) => {
-        const name = item.source || "Unknown";
-        sourceMap[name] = (sourceMap[name] || 0) + 1;
-      });
-      const maxSource = Math.max(1, ...Object.values(sourceMap));
-      const sourceRows = Object.entries(sourceMap)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([label, count]) => ({
-          label,
-          display: count,
-          pct: Math.round((count / maxSource) * 100),
-          cls: "",
-        }));
-
-      renderProgressList(sourceEl, sourceRows, " news");
-
-      const updatedStr = new Date().toLocaleTimeString("en-MY", {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-      if (footEl) {
-        footEl.textContent = `Source: Live Vercel Serverless Feed (/api/news) · ${data.sourcesCount || Object.keys(sourceMap).length} sources synced · Updated ${updatedStr}`;
+    // 3. 拉取实时 Vercel Serverless Feed (/api/news)
+    try {
+      const res = await fetch("/api/news", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        liveItems = Array.isArray(data.items)
+          ? data.items
+          : Array.isArray(data.articles)
+          ? data.articles
+          : [];
+        sourcesCount = data.sourcesCount || 0;
+        liveOk = liveItems.length > 0;
       }
-    } catch {
+    } catch {}
+
+    // 4. 三层合并去重 + 自动保存回 localStorage
+    const items = mergeUniqueItems(liveItems, archiveItems, localItems);
+    if (!items.length) {
       if (pillEl) {
         pillEl.textContent = "OFFLINE";
         pillEl.className = "intel-pill warn";
       }
       if (footEl) {
         footEl.textContent =
-          "Could not load /api/news. Make sure api/news.js is deployed in the project root folder on Vercel.";
+          "Could not load /api/news or data/news-archive.json. Please try again later.";
       }
+      return;
+    }
+
+    saveLocalArchive(items);
+
+    const now = Date.now();
+    const last24h = items.filter((item) => {
+      const ts = getItemTimestamp(item);
+      return ts && now - ts <= 86400000;
+    }).length;
+
+    if (totalEl) totalEl.textContent = items.length;
+    if (day24El) day24El.textContent = last24h;
+    if (pillEl) {
+      pillEl.textContent = liveOk ? "LIVE DATA" : "ARCHIVE";
+      pillEl.className = liveOk ? "intel-pill ok" : "intel-pill warn";
+    }
+
+    renderDailyBars(barsEl, items);
+
+    const topicRows = TOPICS.map((t) => {
+      const count = items.filter((item) => {
+        const text = `${item.title || ""} ${item.description || ""}`.toLowerCase();
+        return t.keywords.some((kw) => text.includes(kw));
+      }).length;
+      const pct = Math.round((count / items.length) * 100);
+      return { label: t.label, count, pct, display: pct, cls: t.cls };
+    }).sort((a, b) => b.count - a.count);
+
+    renderProgressList(topicEl, topicRows, "%");
+
+    const sourceMap = {};
+    items.forEach((item) => {
+      const name = item.source || "Unknown";
+      sourceMap[name] = (sourceMap[name] || 0) + 1;
+    });
+    const maxSource = Math.max(1, ...Object.values(sourceMap));
+    const sourceRows = Object.entries(sourceMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([label, count]) => ({
+        label,
+        display: count,
+        pct: Math.round((count / maxSource) * 100),
+        cls: "",
+      }));
+
+    renderProgressList(sourceEl, sourceRows, " news");
+
+    const updatedStr = new Date().toLocaleTimeString("en-MY", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    if (footEl) {
+      footEl.textContent = `Source: Live Vercel Feed (/api/news) + Archive (local + GitHub) · ${sourcesCount || Object.keys(sourceMap).length} sources synced · Updated ${updatedStr}`;
     }
   }
 
