@@ -3,6 +3,7 @@
   let allItems = [];
   let filteredItems = [];
   let visibleCount = PAGE_STEP;
+  let activeRegion = "all"; 
   let lastUpdated = null;
   let tickerId = null;
 
@@ -17,8 +18,15 @@
   const typeSelect = document.getElementById("feedType");
   const sourceSelect = document.getElementById("feedSource");
   const refreshBtn = document.getElementById("feedRefreshBtn");
+  const regionToggleBar = document.getElementById("regionToggleBar");
 
   if (!grid) return;
+
+  const MY_REGEX =
+    /\b(malaysia|malaysian|kuala lumpur|putrajaya|selangor|penang|johor|sabah|sarawak|nacsa|mycert|cybersecurity malaysia|pdrm|bukit aman|bnm|bank negara|mcmc|nsrc|cyber997|maybank|cimb|rhb|public bank|hong leong|touch 'n go|tng|ringgit)\b/i;
+
+  const SEA_REGEX =
+    /\b(malaysia|malaysian|singapore|indonesia|indonesian|thailand|thai|vietnam|vietnamese|philippines|filipino|brunei|myanmar|cambodia|laos|asean|southeast asia|sea region|jakarta|bangkok|manila|hanoi|ho chi minh)\b/i;
 
   function detectCategory(text) {
     const t = text.toLowerCase();
@@ -37,6 +45,14 @@
     if (/ddos|denial of service/.test(t)) return "DDoS";
     if (/apk|trojan|malware|spyware/.test(t)) return "APK / Malware";
     return "General";
+  }
+
+  function matchesRegion(item, region) {
+    if (region === "all") return true;
+    const text = `${item.title || ""} ${item.source || ""} ${item.description || ""}`;
+    if (region === "my") return MY_REGEX.test(text);
+    if (region === "sea") return SEA_REGEX.test(text);
+    return true;
   }
 
   function catClass(cat) {
@@ -80,7 +96,6 @@
 
   function startClock() {
     if (tickerId) clearInterval(tickerId);
-    // 每 30 秒自动更新一次页面上所有「几分钟前 / 几小时前」的时间显示
     tickerId = setInterval(updateRelativeTimes, 30000);
   }
 
@@ -90,6 +105,7 @@
       title: item.title || "Untitled",
       link: item.link || "#",
       source: item.source || "Global Feed",
+      description: item.description || "",
       category: item.category || detectCategory(text),
       type: item.type || detectType(text),
       pubDate: item.pubDate || new Date().toISOString(),
@@ -111,7 +127,18 @@
     showingText.textContent = `Showing ${slice.length} of ${filteredItems.length} live items${ago ? " · " + ago : ""}`;
 
     if (!slice.length) {
-      grid.innerHTML = `<p style="color:#94a3b8;">No matching news found.</p>`;
+      const regionEmpty =
+        activeRegion === "my"
+          ? "No recent Malaysia-specific headlines in the latest global feed. Try switching to Southeast Asia or Global (All)."
+          : activeRegion === "sea"
+          ? "No recent Southeast Asia headlines matched. Try switching to Global (All)."
+          : "No matching news found.";
+
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align:center; padding: 28px; color: #94a3b8; border: 1px dashed #334155; border-radius: 10px;">
+          ${escapeHTML(regionEmpty)}
+        </div>
+      `;
       loadMoreBtn.style.display = "none";
       return;
     }
@@ -136,7 +163,13 @@
       )
       .join("");
 
-    loadMoreBtn.style.display = visibleCount < filteredItems.length ? "inline-block" : "none";
+    const remaining = filteredItems.length - visibleCount;
+    if (remaining > 0) {
+      loadMoreBtn.style.display = "inline-block";
+      loadMoreBtn.textContent = `Load more (${remaining} remaining)`;
+    } else {
+      loadMoreBtn.style.display = "none";
+    }
   }
 
   function applyFilters() {
@@ -146,10 +179,11 @@
     const src = sourceSelect.value;
 
     filteredItems = allItems.filter((item) => {
+      if (!matchesRegion(item, activeRegion)) return false;
       if (cat !== "all" && item.category !== cat) return false;
       if (type !== "all" && item.type !== type) return false;
       if (src !== "all" && item.source !== src) return false;
-      if (q && !`${item.title} ${item.source} ${item.type} ${item.category}`.toLowerCase().includes(q)) return false;
+      if (q && !`${item.title} ${item.source} ${item.type} ${item.category} ${item.description}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -163,7 +197,6 @@
     const map = new Map();
     let newestSync = null;
 
-    // 1) 读取历史存档 (1000+ 条)
     try {
       const res = await fetch("data/news-archive.json", { cache: "no-store" });
       if (res.ok) {
@@ -176,7 +209,6 @@
       }
     } catch {}
 
-    // 2) 合并最新实时新闻 (/api/news)
     try {
       const res = await fetch("/api/news", { cache: "no-store" });
       if (res.ok) {
@@ -202,6 +234,18 @@
 
     refreshBtn.disabled = false;
     refreshBtn.innerHTML = "&#8635; Refresh now";
+  }
+
+  if (regionToggleBar) {
+    regionToggleBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".region-btn");
+      if (!btn) return;
+      activeRegion = btn.dataset.region || "all";
+      regionToggleBar.querySelectorAll(".region-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      applyFilters();
+    });
   }
 
   searchInput.addEventListener("input", applyFilters);
